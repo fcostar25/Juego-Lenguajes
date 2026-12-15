@@ -50,7 +50,7 @@ public abstract class Enemigo : MonoBehaviour
     {
         if (EstaMuerto || jugador == null) return;
 
-        float distancia = Vector2.Distance(transform.position, jugador.position);
+        float distancia = DistanciaAlJugador();
 
         switch (estado)
         {
@@ -79,6 +79,11 @@ public abstract class Enemigo : MonoBehaviour
 
         if (TieneParametro("Velocidad"))
             animator.SetFloat("Velocidad", Mathf.Abs(rb.linearVelocity.x));
+    }
+
+    protected virtual float DistanciaAlJugador()
+    {
+        return Vector2.Distance(transform.position, jugador.position);
     }
 
     // Cada subclase decide como patrulla y como ataca.

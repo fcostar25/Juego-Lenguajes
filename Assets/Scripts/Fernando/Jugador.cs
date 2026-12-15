@@ -35,8 +35,16 @@ public class Jugador : MonoBehaviour
         animator = GetComponent<Animator>();
     }
 
+    public bool HayCorona { get; private set; }
+
+    private void Start()
+    {
+        HayCorona = Corona.PrepararNivel();
+    }
+
     private void Update()
     {
+        if (enLava || GameManager.Instancia.Derrota) return;
         var teclado = Keyboard.current;
         if (teclado == null) return;
 
@@ -66,9 +74,22 @@ public class Jugador : MonoBehaviour
         }
     }
 
-    // Lo llaman los enemigos al golpear. Las vidas se descuentan en el GameManager cuando exista.
+    private float inmuneHasta;
+    private bool enLava;
+
+    public bool CaerEnLava()
+    {
+        if (enLava || GameManager.Instancia.Derrota) return false;
+        enLava = true;
+        GameManager.Instancia.PerderVidas(1);
+        return !GameManager.Instancia.Derrota;
+    }
+
     public void RecibirGolpe(int danio, Vector2 origen)
     {
+        if (enLava || GameManager.Instancia.Derrota || Time.time < inmuneHasta || danio <= 0) return;
+        inmuneHasta = Time.time + 1f;
+        GameManager.Instancia.PerderVidas(danio);
         float lado = Mathf.Sign(transform.position.x - origen.x);
         rb.linearVelocity = new Vector2(lado * fuerzaRetroceso, fuerzaRetroceso * 0.5f);
         Debug.Log($"Jugador recibio {danio} de danio");
