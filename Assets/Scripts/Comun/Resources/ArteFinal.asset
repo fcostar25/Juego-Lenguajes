@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 213fd15a9a2a4c4a9a5f1f32c21296e4, type: 3}
+  m_Name: ArteFinal
+  m_EditorClassIdentifier: 
+  fondo: {fileID: 2800000, guid: 235313b3312a04b358050c9d3495efcd, type: 3}
+  lava: {fileID: 2800000, guid: ed733a7ccbcf5448dbdee9940efe9200, type: 3}
+  roca: {fileID: 2800000, guid: ff80b4717dc1644268f1d4b2e860d3bd, type: 3}
+  corona: {fileID: 2800000, guid: 96743b13aa10848ca8ab11e35a915867, type: 3}

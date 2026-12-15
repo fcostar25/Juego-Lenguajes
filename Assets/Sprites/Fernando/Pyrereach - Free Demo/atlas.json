@@ -1,0 +1,937 @@
+{
+ "cell": 32,
+ "margin": 0,
+ "spacing": 0,
+ "scales": {
+  "32px": 1,
+  "64px": 2,
+  "96px": 3
+ },
+ "note": "x, y, w, h are for the 32-px sheets; multiply by 2 or 3 for sheets/64px and sheets/96px",
+ "sheets": {
+  "sheets/ground.png": {
+   "w": 512,
+   "h": 96,
+   "cell_w": 32,
+   "cell_h": 32
+  },
+  "sheets/props-64x96.png": {
+   "w": 512,
+   "h": 192,
+   "cell_w": 64,
+   "cell_h": 96
+  },
+  "sheets/props-32x32.png": {
+   "w": 512,
+   "h": 160,
+   "cell_w": 32,
+   "cell_h": 32
+  },
+  "sheets/props-64x64.png": {
+   "w": 512,
+   "h": 192,
+   "cell_w": 64,
+   "cell_h": 64
+  },
+  "sheets/props-96x96.png": {
+   "w": 768,
+   "h": 96,
+   "cell_w": 96,
+   "cell_h": 96
+  }
+ },
+ "terrains": [
+  "Air",
+  "Basalt crust"
+ ],
+ "assets": {
+  "ground/basalt/00_bbbb": {
+   "sheet": "sheets/ground.png",
+   "x": 0,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/basalt/00_bbbb.png",
+   "category": "ground/basalt",
+   "corners_nw_ne_sw_se": [
+    "Basalt crust",
+    "Basalt crust",
+    "Basalt crust",
+    "Basalt crust"
+   ]
+  },
+  "ground/basalt/01_bbba": {
+   "sheet": "sheets/ground.png",
+   "x": 32,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/basalt/01_bbba.png",
+   "category": "ground/basalt",
+   "corners_nw_ne_sw_se": [
+    "Basalt crust",
+    "Basalt crust",
+    "Basalt crust",
+    "Air"
+   ]
+  },
+  "ground/basalt/02_bbab": {
+   "sheet": "sheets/ground.png",
+   "x": 64,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/basalt/02_bbab.png",
+   "category": "ground/basalt",
+   "corners_nw_ne_sw_se": [
+    "Basalt crust",
+    "Basalt crust",
+    "Air",
+    "Basalt crust"
+   ]
+  },
+  "ground/basalt/03_bbaa": {
+   "sheet": "sheets/ground.png",
+   "x": 96,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/basalt/03_bbaa.png",
+   "category": "ground/basalt",
+   "corners_nw_ne_sw_se": [
+    "Basalt crust",
+    "Basalt crust",
+    "Air",
+    "Air"
+   ]
+  },
+  "ground/basalt/04_babb": {
+   "sheet": "sheets/ground.png",
+   "x": 128,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/basalt/04_babb.png",
+   "category": "ground/basalt",
+   "corners_nw_ne_sw_se": [
+    "Basalt crust",
+    "Air",
+    "Basalt crust",
+    "Basalt crust"
+   ]
+  },
+  "ground/basalt/05_baba": {
+   "sheet": "sheets/ground.png",
+   "x": 160,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/basalt/05_baba.png",
+   "category": "ground/basalt",
+   "corners_nw_ne_sw_se": [
+    "Basalt crust",
+    "Air",
+    "Basalt crust",
+    "Air"
+   ]
+  },
+  "ground/basalt/06_baab": {
+   "sheet": "sheets/ground.png",
+   "x": 192,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/basalt/06_baab.png",
+   "category": "ground/basalt",
+   "corners_nw_ne_sw_se": [
+    "Basalt crust",
+    "Air",
+    "Air",
+    "Basalt crust"
+   ]
+  },
+  "ground/basalt/07_baaa": {
+   "sheet": "sheets/ground.png",
+   "x": 224,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/basalt/07_baaa.png",
+   "category": "ground/basalt",
+   "corners_nw_ne_sw_se": [
+    "Basalt crust",
+    "Air",
+    "Air",
+    "Air"
+   ]
+  },
+  "ground/basalt/08_abbb": {
+   "sheet": "sheets/ground.png",
+   "x": 256,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/basalt/08_abbb.png",
+   "category": "ground/basalt",
+   "corners_nw_ne_sw_se": [
+    "Air",
+    "Basalt crust",
+    "Basalt crust",
+    "Basalt crust"
+   ]
+  },
+  "ground/basalt/09_abba": {
+   "sheet": "sheets/ground.png",
+   "x": 288,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/basalt/09_abba.png",
+   "category": "ground/basalt",
+   "corners_nw_ne_sw_se": [
+    "Air",
+    "Basalt crust",
+    "Basalt crust",
+    "Air"
+   ]
+  },
+  "ground/basalt/10_abab": {
+   "sheet": "sheets/ground.png",
+   "x": 320,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/basalt/10_abab.png",
+   "category": "ground/basalt",
+   "corners_nw_ne_sw_se": [
+    "Air",
+    "Basalt crust",
+    "Air",
+    "Basalt crust"
+   ]
+  },
+  "ground/basalt/11_abaa": {
+   "sheet": "sheets/ground.png",
+   "x": 352,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/basalt/11_abaa.png",
+   "category": "ground/basalt",
+   "corners_nw_ne_sw_se": [
+    "Air",
+    "Basalt crust",
+    "Air",
+    "Air"
+   ]
+  },
+  "ground/basalt/12_aabb": {
+   "sheet": "sheets/ground.png",
+   "x": 384,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/basalt/12_aabb.png",
+   "category": "ground/basalt",
+   "corners_nw_ne_sw_se": [
+    "Air",
+    "Air",
+    "Basalt crust",
+    "Basalt crust"
+   ]
+  },
+  "ground/basalt/13_aaba": {
+   "sheet": "sheets/ground.png",
+   "x": 416,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/basalt/13_aaba.png",
+   "category": "ground/basalt",
+   "corners_nw_ne_sw_se": [
+    "Air",
+    "Air",
+    "Basalt crust",
+    "Air"
+   ]
+  },
+  "ground/basalt/14_aaab": {
+   "sheet": "sheets/ground.png",
+   "x": 448,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/basalt/14_aaab.png",
+   "category": "ground/basalt",
+   "corners_nw_ne_sw_se": [
+    "Air",
+    "Air",
+    "Air",
+    "Basalt crust"
+   ]
+  },
+  "ground/basalt/15_aaaa": {
+   "sheet": "sheets/ground.png",
+   "x": 480,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/basalt/15_aaaa.png",
+   "category": "ground/basalt",
+   "corners_nw_ne_sw_se": [
+    "Air",
+    "Air",
+    "Air",
+    "Air"
+   ]
+  },
+  "ground/lava/body-0": {
+   "sheet": "sheets/ground.png",
+   "x": 0,
+   "y": 32,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/lava/body-0.png",
+   "category": "ground/lava"
+  },
+  "ground/lava/body-1": {
+   "sheet": "sheets/ground.png",
+   "x": 32,
+   "y": 32,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/lava/body-1.png",
+   "category": "ground/lava"
+  },
+  "ground/lava/body-2": {
+   "sheet": "sheets/ground.png",
+   "x": 64,
+   "y": 32,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/lava/body-2.png",
+   "category": "ground/lava"
+  },
+  "ground/lava/body-3": {
+   "sheet": "sheets/ground.png",
+   "x": 96,
+   "y": 32,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/lava/body-3.png",
+   "category": "ground/lava"
+  },
+  "ground/lava/body-4": {
+   "sheet": "sheets/ground.png",
+   "x": 128,
+   "y": 32,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/lava/body-4.png",
+   "category": "ground/lava"
+  },
+  "ground/lava/body-5": {
+   "sheet": "sheets/ground.png",
+   "x": 160,
+   "y": 32,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/lava/body-5.png",
+   "category": "ground/lava"
+  },
+  "ground/lava/body-6": {
+   "sheet": "sheets/ground.png",
+   "x": 192,
+   "y": 32,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/lava/body-6.png",
+   "category": "ground/lava"
+  },
+  "ground/lava/body-7": {
+   "sheet": "sheets/ground.png",
+   "x": 224,
+   "y": 32,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/lava/body-7.png",
+   "category": "ground/lava"
+  },
+  "ground/lava/body-8": {
+   "sheet": "sheets/ground.png",
+   "x": 256,
+   "y": 32,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/lava/body-8.png",
+   "category": "ground/lava"
+  },
+  "ground/lava/surface-low-0": {
+   "sheet": "sheets/ground.png",
+   "x": 288,
+   "y": 32,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/lava/surface-low-0.png",
+   "category": "ground/lava"
+  },
+  "ground/lava/surface-low-1": {
+   "sheet": "sheets/ground.png",
+   "x": 320,
+   "y": 32,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/lava/surface-low-1.png",
+   "category": "ground/lava"
+  },
+  "ground/lava/surface-low-2": {
+   "sheet": "sheets/ground.png",
+   "x": 352,
+   "y": 32,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/lava/surface-low-2.png",
+   "category": "ground/lava"
+  },
+  "ground/lava/surface-low-3": {
+   "sheet": "sheets/ground.png",
+   "x": 384,
+   "y": 32,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/lava/surface-low-3.png",
+   "category": "ground/lava"
+  },
+  "ground/lava/surface-low-4": {
+   "sheet": "sheets/ground.png",
+   "x": 416,
+   "y": 32,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/lava/surface-low-4.png",
+   "category": "ground/lava"
+  },
+  "ground/lava/surface-low-5": {
+   "sheet": "sheets/ground.png",
+   "x": 448,
+   "y": 32,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/lava/surface-low-5.png",
+   "category": "ground/lava"
+  },
+  "ground/lava/surface-low-6": {
+   "sheet": "sheets/ground.png",
+   "x": 480,
+   "y": 32,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/lava/surface-low-6.png",
+   "category": "ground/lava"
+  },
+  "ground/lava/surface-low-7": {
+   "sheet": "sheets/ground.png",
+   "x": 0,
+   "y": 64,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/lava/surface-low-7.png",
+   "category": "ground/lava"
+  },
+  "ground/lava/surface-low-8": {
+   "sheet": "sheets/ground.png",
+   "x": 32,
+   "y": 64,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/lava/surface-low-8.png",
+   "category": "ground/lava"
+  },
+  "ground/lava/surface-top-0": {
+   "sheet": "sheets/ground.png",
+   "x": 64,
+   "y": 64,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/lava/surface-top-0.png",
+   "category": "ground/lava"
+  },
+  "ground/lava/surface-top-1": {
+   "sheet": "sheets/ground.png",
+   "x": 96,
+   "y": 64,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/lava/surface-top-1.png",
+   "category": "ground/lava"
+  },
+  "ground/lava/surface-top-2": {
+   "sheet": "sheets/ground.png",
+   "x": 128,
+   "y": 64,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/lava/surface-top-2.png",
+   "category": "ground/lava"
+  },
+  "ground/lava/surface-top-3": {
+   "sheet": "sheets/ground.png",
+   "x": 160,
+   "y": 64,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/lava/surface-top-3.png",
+   "category": "ground/lava"
+  },
+  "ground/lava/surface-top-4": {
+   "sheet": "sheets/ground.png",
+   "x": 192,
+   "y": 64,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/lava/surface-top-4.png",
+   "category": "ground/lava"
+  },
+  "ground/lava/surface-top-5": {
+   "sheet": "sheets/ground.png",
+   "x": 224,
+   "y": 64,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/lava/surface-top-5.png",
+   "category": "ground/lava"
+  },
+  "ground/lava/surface-top-6": {
+   "sheet": "sheets/ground.png",
+   "x": 256,
+   "y": 64,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/lava/surface-top-6.png",
+   "category": "ground/lava"
+  },
+  "ground/lava/surface-top-7": {
+   "sheet": "sheets/ground.png",
+   "x": 288,
+   "y": 64,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/lava/surface-top-7.png",
+   "category": "ground/lava"
+  },
+  "ground/lava/surface-top-8": {
+   "sheet": "sheets/ground.png",
+   "x": 320,
+   "y": 64,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/ground/lava/surface-top-8.png",
+   "category": "ground/lava"
+  },
+  "props/landmarks/forge-04": {
+   "sheet": "sheets/props-64x96.png",
+   "x": 0,
+   "y": 0,
+   "w": 64,
+   "h": 96,
+   "file": "png/32px/props/landmarks/forge-04.png",
+   "category": "props/landmarks"
+  },
+  "props/pickups/pickups-03": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 0,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/pickups/pickups-03.png",
+   "category": "props/pickups"
+  },
+  "props/pickups/pickups-12": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 32,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/pickups/pickups-12.png",
+   "category": "props/pickups"
+  },
+  "props/pickups/pickups-20": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 64,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/pickups/pickups-20.png",
+   "category": "props/pickups"
+  },
+  "props/pickups/pickups-28": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 96,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/pickups/pickups-28.png",
+   "category": "props/pickups"
+  },
+  "props/pickups/pickups-35": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 128,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/pickups/pickups-35.png",
+   "category": "props/pickups"
+  },
+  "props/pickups/pickups-43": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 160,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/pickups/pickups-43.png",
+   "category": "props/pickups"
+  },
+  "props/pickups/pickups-51": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 192,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/pickups/pickups-51.png",
+   "category": "props/pickups"
+  },
+  "props/pickups/pickups-60": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 224,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/pickups/pickups-60.png",
+   "category": "props/pickups"
+  },
+  "props/plants/plants-04": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 0,
+   "y": 32,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/plants/plants-04.png",
+   "category": "props/plants"
+  },
+  "props/plants/plants-12": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 32,
+   "y": 32,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/plants/plants-12.png",
+   "category": "props/plants"
+  },
+  "props/plants/plants-20": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 64,
+   "y": 32,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/plants/plants-20.png",
+   "category": "props/plants"
+  },
+  "props/plants/plants-28": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 96,
+   "y": 32,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/plants/plants-28.png",
+   "category": "props/plants"
+  },
+  "props/plants/plants-36": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 128,
+   "y": 32,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/plants/plants-36.png",
+   "category": "props/plants"
+  },
+  "props/plants/plants-44": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 160,
+   "y": 32,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/plants/plants-44.png",
+   "category": "props/plants"
+  },
+  "props/plants/plants-52": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 192,
+   "y": 32,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/plants/plants-52.png",
+   "category": "props/plants"
+  },
+  "props/plants/plants-60": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 224,
+   "y": 32,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/plants/plants-60.png",
+   "category": "props/plants"
+  },
+  "props/platforms/platforms-04": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 0,
+   "y": 64,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/platforms/platforms-04.png",
+   "category": "props/platforms"
+  },
+  "props/platforms/platforms-13": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 32,
+   "y": 64,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/platforms/platforms-13.png",
+   "category": "props/platforms"
+  },
+  "props/platforms/platforms-23": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 64,
+   "y": 64,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/platforms/platforms-23.png",
+   "category": "props/platforms"
+  },
+  "props/platforms/platforms-37": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 96,
+   "y": 64,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/platforms/platforms-37.png",
+   "category": "props/platforms"
+  },
+  "props/platforms/platforms-46": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 128,
+   "y": 64,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/platforms/platforms-46.png",
+   "category": "props/platforms"
+  },
+  "props/platforms/platforms-59": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 160,
+   "y": 64,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/platforms/platforms-59.png",
+   "category": "props/platforms"
+  },
+  "props/platforms/stairs-right-13": {
+   "sheet": "sheets/props-64x64.png",
+   "x": 0,
+   "y": 0,
+   "w": 64,
+   "h": 64,
+   "file": "png/32px/props/platforms/stairs-right-13.png",
+   "category": "props/platforms"
+  },
+  "props/platforms/stepping-stone-10": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 192,
+   "y": 64,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/platforms/stepping-stone-10.png",
+   "category": "props/platforms"
+  },
+  "props/platforms-large/large-03": {
+   "sheet": "sheets/props-64x64.png",
+   "x": 0,
+   "y": 64,
+   "w": 64,
+   "h": 64,
+   "file": "png/32px/props/platforms-large/large-03.png",
+   "category": "props/platforms-large"
+  },
+  "props/platforms-large/large-11": {
+   "sheet": "sheets/props-64x64.png",
+   "x": 64,
+   "y": 64,
+   "w": 64,
+   "h": 64,
+   "file": "png/32px/props/platforms-large/large-11.png",
+   "category": "props/platforms-large"
+  },
+  "props/props-bones-shore-shrine/bones-04": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 0,
+   "y": 96,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/props-bones-shore-shrine/bones-04.png",
+   "category": "props/props-bones-shore-shrine"
+  },
+  "props/props-bones-shore-shrine/bones-14": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 32,
+   "y": 96,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/props-bones-shore-shrine/bones-14.png",
+   "category": "props/props-bones-shore-shrine"
+  },
+  "props/props-bones-shore-shrine/bones-24": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 64,
+   "y": 96,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/props-bones-shore-shrine/bones-24.png",
+   "category": "props/props-bones-shore-shrine"
+  },
+  "props/props-bones-shore-shrine/bones-34": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 96,
+   "y": 96,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/props-bones-shore-shrine/bones-34.png",
+   "category": "props/props-bones-shore-shrine"
+  },
+  "props/props-bones-shore-shrine/bones-45": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 128,
+   "y": 96,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/props-bones-shore-shrine/bones-45.png",
+   "category": "props/props-bones-shore-shrine"
+  },
+  "props/props-bones-shore-shrine/bones-55": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 160,
+   "y": 96,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/props-bones-shore-shrine/bones-55.png",
+   "category": "props/props-bones-shore-shrine"
+  },
+  "props/props-bones-shore-shrine/rune-stone-37": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 192,
+   "y": 96,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/props-bones-shore-shrine/rune-stone-37.png",
+   "category": "props/props-bones-shore-shrine"
+  },
+  "props/props-gate-forge/gate-02": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 0,
+   "y": 128,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/props-gate-forge/gate-02.png",
+   "category": "props/props-gate-forge"
+  },
+  "props/props-gate-forge/gate-10": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 32,
+   "y": 128,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/props-gate-forge/gate-10.png",
+   "category": "props/props-gate-forge"
+  },
+  "props/props-gate-forge/gate-20": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 64,
+   "y": 128,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/props-gate-forge/gate-20.png",
+   "category": "props/props-gate-forge"
+  },
+  "props/props-gate-forge/gate-28": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 96,
+   "y": 128,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/props-gate-forge/gate-28.png",
+   "category": "props/props-gate-forge"
+  },
+  "props/props-gate-forge/gate-36": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 128,
+   "y": 128,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/props-gate-forge/gate-36.png",
+   "category": "props/props-gate-forge"
+  },
+  "props/props-gate-forge/gate-47": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 160,
+   "y": 128,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/props-gate-forge/gate-47.png",
+   "category": "props/props-gate-forge"
+  },
+  "props/props-gate-forge/gate-59": {
+   "sheet": "sheets/props-32x32.png",
+   "x": 192,
+   "y": 128,
+   "w": 32,
+   "h": 32,
+   "file": "png/32px/props/props-gate-forge/gate-59.png",
+   "category": "props/props-gate-forge"
+  },
+  "props/spires-large/spire-large-11": {
+   "sheet": "sheets/props-64x96.png",
+   "x": 0,
+   "y": 96,
+   "w": 64,
+   "h": 96,
+   "file": "png/32px/props/spires-large/spire-large-11.png",
+   "category": "props/spires-large"
+  },
+  "props/trees-large/tree-large-03": {
+   "sheet": "sheets/props-96x96.png",
+   "x": 0,
+   "y": 0,
+   "w": 96,
+   "h": 96,
+   "file": "png/32px/props/trees-large/tree-large-03.png",
+   "category": "props/trees-large"
+  },
+  "props/trees-small/tree-small-01": {
+   "sheet": "sheets/props-64x64.png",
+   "x": 0,
+   "y": 128,
+   "w": 64,
+   "h": 64,
+   "file": "png/32px/props/trees-small/tree-small-01.png",
+   "category": "props/trees-small"
+  },
+  "props/trees-small/tree-small-04": {
+   "sheet": "sheets/props-64x64.png",
+   "x": 64,
+   "y": 128,
+   "w": 64,
+   "h": 64,
+   "file": "png/32px/props/trees-small/tree-small-04.png",
+   "category": "props/trees-small"
+  }
+ }
+}

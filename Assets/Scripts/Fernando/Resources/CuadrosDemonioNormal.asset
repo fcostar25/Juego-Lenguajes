@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02a9c3fad1de48aaa4446585aeaf33f9, type: 3}
+  m_Name: CuadrosDemonioNormal
+  m_EditorClassIdentifier: 
+  reposo:
+  - {fileID: 4610576671343732192, guid: d2e14b31bba1347e494b8c8badffad1a, type: 3}
+  - {fileID: 7933169506272541288, guid: d2e14b31bba1347e494b8c8badffad1a, type: 3}
+  - {fileID: -4751834672829971033, guid: d2e14b31bba1347e494b8c8badffad1a, type: 3}
+  - {fileID: 5165554279181358532, guid: d2e14b31bba1347e494b8c8badffad1a, type: 3}
+  - {fileID: 4962841209916830064, guid: d2e14b31bba1347e494b8c8badffad1a, type: 3}
+  - {fileID: -7143203775114824597, guid: d2e14b31bba1347e494b8c8badffad1a, type: 3}
+  caminar:
+  - {fileID: 1564836920576004226, guid: bfac5aa18540747bc9c36464a1983fd2, type: 3}
+  - {fileID: 8663930358724894708, guid: bfac5aa18540747bc9c36464a1983fd2, type: 3}
+  - {fileID: 4476905305216522435, guid: bfac5aa18540747bc9c36464a1983fd2, type: 3}
+  - {fileID: -6252743113012979243, guid: bfac5aa18540747bc9c36464a1983fd2, type: 3}
+  - {fileID: -4330850591289345602, guid: bfac5aa18540747bc9c36464a1983fd2, type: 3}
+  - {fileID: -7873456424031651436, guid: bfac5aa18540747bc9c36464a1983fd2, type: 3}
+  - {fileID: -8357550592321713677, guid: bfac5aa18540747bc9c36464a1983fd2, type: 3}
+  - {fileID: -7433738477138490237, guid: bfac5aa18540747bc9c36464a1983fd2, type: 3}
+  ataque:
+  - {fileID: -4885465403820583246, guid: bc901e97e38054a2cbb7e2e181018a38, type: 3}
+  - {fileID: 714159002586540784, guid: bc901e97e38054a2cbb7e2e181018a38, type: 3}
+  - {fileID: 4870265971847230695, guid: bc901e97e38054a2cbb7e2e181018a38, type: 3}
+  - {fileID: 1998906437285517073, guid: bc901e97e38054a2cbb7e2e181018a38, type: 3}
+  - {fileID: -301280052444656893, guid: bc901e97e38054a2cbb7e2e181018a38, type: 3}
+  - {fileID: 2613070745431093251, guid: bc901e97e38054a2cbb7e2e181018a38, type: 3}
+  - {fileID: 3161286735664444143, guid: bc901e97e38054a2cbb7e2e181018a38, type: 3}
+  ataqueAlterno:
+  - {fileID: -4512729236205944664, guid: 09140acaf25a249eba0f36cc973b608b, type: 3}
+  - {fileID: -5573455744582887279, guid: 09140acaf25a249eba0f36cc973b608b, type: 3}
+  - {fileID: 1051274898172060042, guid: 09140acaf25a249eba0f36cc973b608b, type: 3}
+  - {fileID: -4678470051254981495, guid: 09140acaf25a249eba0f36cc973b608b, type: 3}
+  - {fileID: -4788476823661566636, guid: 09140acaf25a249eba0f36cc973b608b, type: 3}
+  - {fileID: 3974580466606960663, guid: 09140acaf25a249eba0f36cc973b608b, type: 3}
+  - {fileID: -5554250229902168988, guid: 09140acaf25a249eba0f36cc973b608b, type: 3}
+  golpe:
+  - {fileID: 7716186106518993825, guid: 5f00cae1a065a471686fb3d9724d2280, type: 3}
+  - {fileID: -3163463401301888315, guid: 5f00cae1a065a471686fb3d9724d2280, type: 3}
+  - {fileID: -6471149857940192170, guid: 5f00cae1a065a471686fb3d9724d2280, type: 3}
+  - {fileID: 7432858895691206856, guid: 5f00cae1a065a471686fb3d9724d2280, type: 3}
+  muerte:
+  - {fileID: 555109730677885693, guid: fe0e27d87abe544eda54200d0fbac411, type: 3}
+  - {fileID: 2319290710629780962, guid: fe0e27d87abe544eda54200d0fbac411, type: 3}
+  - {fileID: 8955863190385351865, guid: fe0e27d87abe544eda54200d0fbac411, type: 3}
+  - {fileID: -8178908634341365064, guid: fe0e27d87abe544eda54200d0fbac411, type: 3}
