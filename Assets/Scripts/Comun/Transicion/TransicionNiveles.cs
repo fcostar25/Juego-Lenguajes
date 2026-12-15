@@ -21,9 +21,9 @@ namespace JuegoLenguajes.Comun
 
         static readonly Dictionary<string, Tarjeta> tarjetas = new Dictionary<string, Tarjeta>
         {
-            ["Nivel1"] = new Tarjeta { numero = "NIVEL 1", titulo = "Superficie", frase = "Solo llevas tu arco. El guardián cierra el paso.", color = new Color(0.62f, 0.9f, 0.55f) },
+            ["Nivel1"] = new Tarjeta { numero = "NIVEL 1", titulo = "Superficie", frase = "El guardián de piedra cierra el paso a la cueva.", color = new Color(0.62f, 0.9f, 0.55f) },
             ["Nivel2"] = new Tarjeta { numero = "NIVEL 2", titulo = "Cueva de los Lamentos", frase = "El portal te arroja bajo tierra. Algo brilla entre las rocas.", color = new Color(0.55f, 0.85f, 1f) },
-            ["Nivel3"] = new Tarjeta { numero = "NIVEL 3", titulo = "Caverna de lava", frase = "J  espada     K  arco     L  dash", color = new Color(1f, 0.62f, 0.3f) },
+            ["Nivel3"] = new Tarjeta { numero = "NIVEL 3", titulo = "Caverna de lava", frase = "Nadie ha salido de aquí con la corona.", color = new Color(1f, 0.62f, 0.3f) },
         };
 
         static TransicionNiveles instancia;
@@ -70,14 +70,15 @@ namespace JuegoLenguajes.Comun
             saliendo = false;
             textos = 0f;
             actual = null;
-            MostrarHudPartida(false);
+            // Los tres niveles usan el HUD de corazones; el contador "VIDAS" ya no se muestra.
+            if (GameManager.Instancia != null && GameManager.Instancia.TryGetComponent(out HUDPartida hud)) hud.enabled = false;
 
             // Si es la misma escena (reintento) solo aclara; si es un nivel nuevo, lo presenta.
             bool nueva = escena.name != escenaAnterior;
             escenaAnterior = escena.name;
             negro = 1f;
-            if (nueva && tarjetas.TryGetValue(escena.name, out actual)) StartCoroutine(Presentar(escena.name));
-            else StartCoroutine(Aclarar(0.5f, escena.name));
+            if (nueva && tarjetas.TryGetValue(escena.name, out actual)) StartCoroutine(Presentar());
+            else StartCoroutine(Aclarar(0.5f));
         }
 
         /// <summary>
@@ -97,7 +98,7 @@ namespace JuegoLenguajes.Comun
             }
         }
 
-        IEnumerator Presentar(string escena)
+        IEnumerator Presentar()
         {
             yield return null;                         // deja que el nivel termine de iniciar
             bool congelado = Time.timeScale > 0f;      // el Nivel 1 ya se pausa solo con su panel
@@ -111,20 +112,13 @@ namespace JuegoLenguajes.Comun
             actual = null;
 
             if (congelado && Time.timeScale == 0f) Time.timeScale = 1f;
-            yield return Aclarar(0.8f, escena);
+            yield return Aclarar(0.8f);
         }
 
-        IEnumerator Aclarar(float duracion, string escena)
+        IEnumerator Aclarar(float duracion)
         {
-            // Los niveles 1 y 2 tienen su propia barra de vida; el contador general solo hace falta en el 3.
-            MostrarHudPartida(escena == "Nivel3");
             for (; negro > 0f; negro -= Mathf.Min(Time.unscaledDeltaTime, 0.05f) / duracion) yield return null;
             negro = 0f;
-        }
-
-        static void MostrarHudPartida(bool visible)
-        {
-            if (GameManager.Instancia != null && GameManager.Instancia.TryGetComponent(out HUDPartida hud)) hud.enabled = visible;
         }
 
         void OnGUI()

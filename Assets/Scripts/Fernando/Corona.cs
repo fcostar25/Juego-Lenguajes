@@ -3,6 +3,8 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public class Corona : MonoBehaviour
 {
+    public static event System.Action AlRecoger;
+
     // Solo se busca una vez, al iniciar el nivel. El nombre del objeto puede cambiar.
     public static bool PrepararNivel()
     {
@@ -43,8 +45,11 @@ public class Corona : MonoBehaviour
     {
         if (otro.GetComponentInParent<Jugador>() == null) return;
         var partida = GameManager.Instancia;
-        if (partida == null || partida.Derrota) return;
+        if (partida == null) return;
         partida.RecogerCorona();
+        otro.GetComponentInParent<JuegoLenguajes.Comun.JugadorVida>().AumentarVidaMaxima(1);
+        JuegoLenguajes.Cueva.InterfazCueva.Mensaje("CORONA DEL DEMONIO\nGanas un corazón y la guarida del este se abre", 5f);
+        AlRecoger?.Invoke();
         gameObject.SetActive(false);
     }
 }

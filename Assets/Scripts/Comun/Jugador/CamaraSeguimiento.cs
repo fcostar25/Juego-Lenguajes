@@ -9,6 +9,9 @@ namespace JuegoLenguajes.Comun
     {
         static CamaraSeguimiento instancia;
 
+        /// <summary>(fuerza, duración) para cámaras propias de un nivel que no usan este componente.</summary>
+        public static event System.Action<float, float> AlSacudir;
+
         [SerializeField] Transform objetivo;
         [SerializeField] Rect limites = new Rect(0, 0, 100, 40);
         [SerializeField] float tamano = 6.2f;
@@ -20,7 +23,7 @@ namespace JuegoLenguajes.Comun
         Rect? zona;
         float tamanoZona, adelantoActual, fuerza, finTemblor, duracionTemblor;
         Vector3 velocidad, posicion;
-        Coroutine pausa;
+        static float finPausa;
 
         void Awake()
         {
@@ -31,8 +34,6 @@ namespace JuegoLenguajes.Comun
         }
 
         void Start() => Centrar();
-
-        void OnDestroy() { if (pausa != null) Time.timeScale = 1f; }
 
         public void FijarZona(Rect nuevaZona, float nuevoTamano) { zona = nuevaZona; tamanoZona = nuevoTamano; }
         public void LiberarZona() => zona = null;
@@ -78,6 +79,7 @@ namespace JuegoLenguajes.Comun
 
         public static void Sacudir(float cuanto, float duracion)
         {
+            AlSacudir?.Invoke(cuanto, duracion);
             if (instancia == null) return;
             instancia.fuerza = cuanto;
             instancia.duracionTemblor = duracion;
@@ -87,17 +89,18 @@ namespace JuegoLenguajes.Comun
         /// <summary>Congela el juego un instante: es lo que hace que los golpes "pesen".</summary>
         public static void PausaDeGolpe(float duracion)
         {
-            if (instancia == null || Time.timeScale == 0f) return;
-            if (instancia.pausa != null) instancia.StopCoroutine(instancia.pausa);
-            instancia.pausa = instancia.StartCoroutine(instancia.Congelar(duracion));
+            // Corre sobre el jugador: así funciona con cualquier cámara.
+            var anfitrion = JugadorVida.Actual;
+            if (anfitrion == null || Time.timeScale == 0f || Time.unscaledTime < finPausa) return;
+            finPausa = Time.unscaledTime + duracion;
+            anfitrion.StartCoroutine(Congelar(duracion));
         }
 
-        IEnumerator Congelar(float duracion)
+        static IEnumerator Congelar(float duracion)
         {
             Time.timeScale = 0.05f;
             yield return new WaitForSecondsRealtime(duracion);
-            Time.timeScale = 1f;
-            pausa = null;
+            if (Time.timeScale > 0f) Time.timeScale = 1f;
         }
     }
 }

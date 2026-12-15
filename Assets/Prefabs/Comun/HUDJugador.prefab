@@ -33,6 +33,7 @@ RectTransform:
   m_Children:
   - {fileID: 1067865864790121767}
   - {fileID: 4437263661233840469}
+  - {fileID: 3251122572859762249}
   - {fileID: 757860267806485554}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -102,11 +103,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::JuegoLenguajes.Comun.HUDJugador
   filaVida: {fileID: 1067865864790121767}
   filaAlma: {fileID: 4437263661233840469}
-  vidaLlena: {fileID: 21300000, guid: 0a3072279f492094fade061af1af82cf, type: 3}
-  vidaVacia: {fileID: 21300000, guid: fa1177e8c7a9a4d4d8ae869d47be6609, type: 3}
+  vidaLlena: {fileID: 1545607519109388259, guid: 6989367e72fae9347bc3e2bcc0e20f03, type: 3}
+  vidaMedia: {fileID: 5855391163010157645, guid: 8262a06e4e442424f9dd43a8fd2ff198, type: 3}
+  vidaVacia: {fileID: 3269381953311479376, guid: 724a1a903a6dc5b42ad5cafc0f431c43, type: 3}
   almaLlena: {fileID: 21300000, guid: 832ff12ce17a60c44b3b41ef00c648f3, type: 3}
   almaVacia: {fileID: 21300000, guid: 33f599240a577cd41a57f739011ccded, type: 3}
   fundido: {fileID: 6718355894825226238}
+  puntos: {fileID: 7413792278543174519}
 --- !u!1 &709583635068909545
 GameObject:
   m_ObjectHideFlags: 0
@@ -242,6 +245,101 @@ MonoBehaviour:
   m_Spacing: {x: 8, y: 0}
   m_Constraint: 2
   m_ConstraintCount: 1
+--- !u!1 &2613124468038264000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3251122572859762249}
+  - component: {fileID: 361170281996500337}
+  - component: {fileID: 7413792278543174519}
+  - component: {fileID: 4437476832651151581}
+  m_Layer: 0
+  m_Name: Puntos
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &3251122572859762249
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2613124468038264000}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7070380725389475548}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 1, y: 1}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: -48, y: -40}
+  m_SizeDelta: {x: 400, y: 50}
+  m_Pivot: {x: 1, y: 1}
+--- !u!222 &361170281996500337
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2613124468038264000}
+  m_CullTransparentMesh: 1
+--- !u!114 &7413792278543174519
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2613124468038264000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 0.91, b: 0.72, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FontData:
+    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_FontSize: 30
+    m_FontStyle: 0
+    m_BestFit: 0
+    m_MinSize: 10
+    m_MaxSize: 40
+    m_Alignment: 5
+    m_AlignByGeometry: 0
+    m_RichText: 1
+    m_HorizontalOverflow: 1
+    m_VerticalOverflow: 1
+    m_LineSpacing: 1
+  m_Text: 
+--- !u!114 &4437476832651151581
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2613124468038264000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
+  m_EffectColor: {r: 0, g: 0, b: 0, a: 0.9}
+  m_EffectDistance: {x: 3, y: -3}
+  m_UseGraphicAlpha: 1
 --- !u!1 &4402976554735459576
 GameObject:
   m_ObjectHideFlags: 0

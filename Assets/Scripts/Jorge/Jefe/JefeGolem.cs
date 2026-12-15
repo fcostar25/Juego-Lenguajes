@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using IDanableComun = JuegoLenguajes.Comun.IDanable;
 using Random = UnityEngine.Random;
 
 namespace Superficie
@@ -16,7 +17,7 @@ namespace Superficie
     /// Cada golpe del jefe quita un corazon entero (2 medios).
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
-    public class JefeGolem : MonoBehaviour, IDaniable
+    public class JefeGolem : MonoBehaviour, IDaniable, IDanableComun
     {
         [Header("Vida")]
         public int vidaMaxima = 40;
@@ -297,6 +298,15 @@ namespace Superficie
         }
 
         // ================================================================ dano
+        /// <summary>Entrada comun: asi la espada y las flechas del caballero (dano 2) los golpean. Aqui 1 golpe = 1 punto.</summary>
+        bool IDanableComun.RecibirDano(int cantidad, Vector2 origen)
+        {
+            if (muerto || !Activo) return false;
+            bool entra = !Cubierto;                 // cubierto no da alma ni chispas
+            RecibirDanio(Mathf.Max(1, cantidad / 2), origen);
+            return entra;
+        }
+
         public void RecibirDanio(int cantidad, Vector2 origen)
         {
             if (muerto || !Activo) return;
@@ -328,6 +338,7 @@ namespace Superficie
         void Morir()
         {
             muerto = true;
+            if (GameManager.Instancia != null) GameManager.Instancia.SumarPuntos(1000);
             Activo = false;
             Cubierto = false;
             StopAllCoroutines();

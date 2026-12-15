@@ -145,45 +145,133 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Arboles_Oscuros
+      name: Arboles_Oscuros_Izq
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 352
+        width: 96
         height: 256
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 1250d893826313a45bd48c593da4d21b
-      internalID: 1759847735
+      spriteID: 0b5bcd61348ff0546a2d4ec8d3bdd43d
+      internalID: -1959130944
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Arboles_Claros
+      name: Arboles_Oscuros_Centro
       rect:
         serializedVersion: 2
-        x: 352
+        x: 112
         y: 0
-        width: 352
+        width: 96
         height: 256
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f293c4f83e7aa6a43ac5c7d13d5f83e5
-      internalID: -1504266476
+      spriteID: 66536d8d0421b6c42b3ae1f5767d3588
+      internalID: 1059201203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Arboles_Oscuros_Der
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 0
+        width: 128
+        height: 256
+      alignment: 9
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 02c2f9ab4b48e764598351b42ecec53a
+      internalID: 1731809343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Arboles_Claros_Izq
+      rect:
+        serializedVersion: 2
+        x: 352
+        y: 0
+        width: 96
+        height: 256
+      alignment: 9
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d9e58897387cc8340a08cd099d7ff4bb
+      internalID: 1172768563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Arboles_Claros_Centro
+      rect:
+        serializedVersion: 2
+        x: 464
+        y: 0
+        width: 96
+        height: 256
+      alignment: 9
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aec2c8573ad105e4da4452071d21f7b3
+      internalID: 743447857
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Arboles_Claros_Der
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 0
+        width: 128
+        height: 256
+      alignment: 9
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8498eab80d701614fa8307334607955d
+      internalID: 1720660143
       vertices: []
       indices: 
       edges: []
@@ -202,8 +290,12 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Arboles_Claros: -1504266476
-      Arboles_Oscuros: 1759847735
+      Arboles_Claros_Centro: 743447857
+      Arboles_Claros_Der: 1720660143
+      Arboles_Claros_Izq: 1172768563
+      Arboles_Oscuros_Centro: 1059201203
+      Arboles_Oscuros_Der: 1731809343
+      Arboles_Oscuros_Izq: -1959130944
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

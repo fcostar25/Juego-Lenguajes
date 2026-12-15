@@ -2502,7 +2502,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 3197094294666608813
+    rid: 3197094294666608881
   m_FalloffIntensity: 0.6
   m_Color: {r: 1, g: 0.5, b: 0.22, a: 1}
   m_Intensity: 2.4
@@ -2548,7 +2548,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 3197094294666608813
+    - rid: 3197094294666608881
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3

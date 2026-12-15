@@ -5,16 +5,12 @@ using UnityEngine.UI;
 namespace Superficie
 {
     /// <summary>
-    /// HUD del nivel: 5 corazones (llenos / medios / vacios), efectos activos,
-    /// barra de vida del jefe, mensajes, pausa y fundido a negro.
+    /// HUD propio del nivel: efectos activos, barra de vida del jefe, mensajes y pausa.
+    /// Corazones, alma y puntaje los dibuja el HUDJugador comun.
     /// </summary>
     public class HUDNivel : MonoBehaviour
     {
         public static HUDNivel Instancia { get; private set; }
-
-        [Header("Corazones")]
-        public Image[] corazones;
-        public Sprite corazonLleno, corazonMedio, corazonVacio;
 
         [Header("Efectos (Lento, SaltoDebil, ArcoRapido)")]
         public GameObject[] slotsEfecto = new GameObject[3];
@@ -22,6 +18,8 @@ namespace Superficie
 
         [Header("Jefe")]
         public GameObject barraJefe;
+        [Tooltip("Recordatorio de teclas: se oculta mientras se ve la barra del jefe.")]
+        public GameObject pistaTeclas;
         public Image rellenoJefe;
         public Image rellenoJefeRetraso;
         public Text nombreJefe;
@@ -33,7 +31,7 @@ namespace Superficie
 
         JugadorVida jugador;
         EfectosEstado efectos;
-        float finMensaje, objetivoJefe = 1f, inicioNivel;
+        float finMensaje, objetivoJefe = 1f;
 
         public float AlfaFundido
         {
@@ -55,24 +53,18 @@ namespace Superficie
             if (jugador != null)
             {
                 efectos = jugador.GetComponent<EfectosEstado>();
-                jugador.AlCambiarVida += RefrescarCorazones;
-                RefrescarCorazones(jugador.Medios, jugador.MaxMedios);
             }
-            AlfaFundido = 1f;
-            inicioNivel = Time.unscaledTime;
+            AlfaFundido = 0f;   // el fundido de entrada lo hace TransicionNiveles
+            JuegoLenguajes.Cueva.InterfazCueva.OnMensaje += Mensaje;
         }
 
         void OnDestroy()
         {
-            if (jugador != null) jugador.AlCambiarVida -= RefrescarCorazones;
+            JuegoLenguajes.Cueva.InterfazCueva.OnMensaje -= Mensaje;
         }
 
         void Update()
         {
-            // Fundido inicial
-            float desdeInicio = Time.unscaledTime - inicioNivel;
-            if (desdeInicio < 1.2f) AlfaFundido = Mathf.Min(AlfaFundido, Mathf.Clamp01(1f - desdeInicio));
-
             RefrescarEfectos();
 
             if (mensaje != null)
@@ -83,18 +75,6 @@ namespace Superficie
 
             if (rellenoJefeRetraso != null)
                 rellenoJefeRetraso.fillAmount = Mathf.MoveTowards(rellenoJefeRetraso.fillAmount, objetivoJefe, 0.4f * Time.deltaTime);
-        }
-
-        void RefrescarCorazones(int medios, int maxMedios)
-        {
-            if (corazones == null) return;
-            for (int i = 0; i < corazones.Length; i++)
-            {
-                if (corazones[i] == null) continue;
-                corazones[i].gameObject.SetActive(i * 2 < maxMedios);
-                int resto = medios - i * 2;
-                corazones[i].sprite = resto >= 2 ? corazonLleno : resto == 1 ? corazonMedio : corazonVacio;
-            }
         }
 
         void RefrescarEfectos()
@@ -116,6 +96,7 @@ namespace Superficie
         {
             if (barraJefe == null) return;
             barraJefe.SetActive(true);
+            if (pistaTeclas != null) pistaTeclas.SetActive(false);
             if (nombreJefe != null) nombreJefe.text = nombre;
             objetivoJefe = 1f;
             if (rellenoJefe != null) rellenoJefe.fillAmount = 1f;
@@ -131,10 +112,13 @@ namespace Superficie
         public void OcultarBarraJefe()
         {
             if (barraJefe != null) barraJefe.SetActive(false);
+            if (pistaTeclas != null) pistaTeclas.SetActive(true);
         }
 
         // ------------------------------------------------------------------ mensajes y pausa
-        public static void Mensaje(string texto, float duracion = 2.2f)
+        public static void Mensaje(string texto) => Mensaje(texto, 2.2f);
+
+        public static void Mensaje(string texto, float duracion)
         {
             var h = Instancia;
             if (h == null || h.mensaje == null) return;

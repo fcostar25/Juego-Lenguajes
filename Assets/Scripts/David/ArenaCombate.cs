@@ -45,7 +45,7 @@ namespace JuegoLenguajes.Cueva
             enCurso = true;
             foreach (var reja in rejas) reja.Cerrar();
             camara.FijarZona(zonaCamara, tamanoCamara);
-            if (!string.IsNullOrEmpty(nombreJefe)) InterfazCueva.MostrarJefe(nombreJefe, enemigos[0]);
+            if (!string.IsNullOrEmpty(nombreJefe)) InterfazCueva.MostrarJefe(nombreJefe, () => (float)enemigos[0].Vida / enemigos[0].VidaMaxima);
             if (musica != null) GestorCueva.CambiarMusica(musica);
             yield return new WaitForSeconds(string.IsNullOrEmpty(nombreJefe) ? 0.5f : 1.4f);
             foreach (var enemigo in enemigos)

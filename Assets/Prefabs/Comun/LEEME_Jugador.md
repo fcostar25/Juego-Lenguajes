@@ -22,4 +22,13 @@ A/D o flechas: mover · Espacio: saltar · J o clic izquierdo: espada (con W arr
 ## Cambiar de nivel
 `TransicionNiveles.Ir("Nivel3")` funde a negro, carga la escena y muestra la tarjeta con el nombre del nivel. Los textos de las tarjetas están al inicio de `Scripts/Comun/Transicion/TransicionNiveles.cs`.
 
-`HabilidadesNivel3` le da arco (K) y dash (L) al jugador del Nivel 3 sin tocar su escena. Para desactivarlo, borra `Prefabs/Comun/Resources/HabilidadesNivel3.prefab`.
+## Vida
+Se cuenta en medios corazones (5 corazones = 10). `RecibirDano(1, origen)` quita un corazón; `RecibirMedios(1, origen)` quita medio.
+Los corazones y el alma extra que se consiguen pasan al siguiente nivel (`ProgresoJugador`) y se borran al volver al menú.
+
+## Los tres niveles usan este mismo jugador
+- **Nivel1**: `Superficie.JugadorVida/Movimiento/Arco` son puentes hacia el jugador común. La escena se genera con el menú *Jorge > Construir Nivel Superficie*.
+- **Nivel2**: menú *Cueva > Reconstruir nivel*.
+- **Nivel3**: `Jugador.cs` es el puente. *Fernando > Adaptar Nivel3* vuelve a crear lo que está dentro del objeto `Mejoras`.
+
+Cada menú regenera su parte: lo que muevas a mano ahí dentro se pierde si lo vuelves a ejecutar.

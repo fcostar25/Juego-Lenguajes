@@ -160,7 +160,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1a67a66031a1b124fb8426c78a78a225, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JuegoLenguajes.Comun.JugadorVida
-  vidaMaxima: 5
+  corazones: 5
   tiempoInvulnerable: 1.2
   visual: {fileID: 4374023954581181967}
   sonidoDano: {fileID: 8300000, guid: 92efa995719b0164c9c8d2a3c7828a30, type: 3}
@@ -259,7 +259,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 3197094294666608801
+    rid: 3197094294666608869
   m_FalloffIntensity: 0.6
   m_Color: {r: 1, g: 0.93, b: 0.8, a: 1}
   m_Intensity: 0.85
@@ -305,7 +305,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 3197094294666608801
+    - rid: 3197094294666608869
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3

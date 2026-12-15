@@ -1,20 +1,21 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace JuegoLenguajes.Cueva
 {
-    /// <summary>Textos del nivel y barra de vida del jefe.</summary>
+    /// <summary>Textos de cualquier nivel y barra de vida del jefe.</summary>
     public class InterfazCueva : MonoBehaviour
     {
         static InterfazCueva instancia;
 
-        [SerializeField] Text titulo, mensaje, nombreJefe, puntos;
+        [SerializeField] Text titulo, mensaje, nombreJefe;
         [SerializeField] GameObject panelJefe;
         [SerializeField] RectTransform barraJefe;
         [SerializeField] CanvasGroup panelVictoria;
 
-        EnemigoBase jefe;
+        Func<float> vidaJefe;
         Coroutine rutinaMensaje;
         float proporcion = 1f;
 
@@ -27,43 +28,37 @@ namespace JuegoLenguajes.Cueva
             panelVictoria.alpha = 0f;
         }
 
-        void Start()
-        {
-            if (GameManager.Instancia == null) return;
-            GameManager.Instancia.EstadoCambiado += PintarPuntos;
-            PintarPuntos(0, GameManager.Instancia.Puntaje);
-        }
-
-        void OnDestroy()
-        {
-            if (GameManager.Instancia != null) GameManager.Instancia.EstadoCambiado -= PintarPuntos;
-        }
-
-        void PintarPuntos(int vidas, int total) => puntos.text = $"PUNTOS  {total}";
-
         void Update()
         {
-            if (jefe == null) return;
-            proporcion = Mathf.MoveTowards(proporcion, (float)jefe.Vida / jefe.VidaMaxima, Time.deltaTime * 0.8f);
+            if (vidaJefe == null) return;
+            proporcion = Mathf.MoveTowards(proporcion, vidaJefe(), Time.deltaTime * 0.8f);
             barraJefe.anchorMax = new Vector2(proporcion, 1f);
         }
 
+        /// <summary>Para niveles con su propio HUD: reciben aquí los mensajes (texto, duración).</summary>
+        public static event Action<string, float> OnMensaje;
+
         public static void Titulo(string texto)
         {
+            if (instancia == null) return;
             instancia.titulo.text = texto;
             instancia.StartCoroutine(instancia.Mostrar(instancia.titulo, 0.8f, 2.2f));
         }
 
         public static void Mensaje(string texto, float duracion)
         {
+            OnMensaje?.Invoke(texto, duracion);
+            if (instancia == null) return;
             if (instancia.rutinaMensaje != null) instancia.StopCoroutine(instancia.rutinaMensaje);
             instancia.mensaje.text = texto;
             instancia.rutinaMensaje = instancia.StartCoroutine(instancia.Mostrar(instancia.mensaje, 0.2f, duracion));
         }
 
-        public static void MostrarJefe(string nombre, EnemigoBase enemigo)
+        /// <param name="vida">Vida del jefe entre 0 y 1.</param>
+        public static void MostrarJefe(string nombre, Func<float> vida)
         {
-            instancia.jefe = enemigo;
+            if (instancia == null) return;
+            instancia.vidaJefe = vida;
             instancia.nombreJefe.text = nombre;
             instancia.proporcion = 0f;       // la barra se llena al presentarlo
             instancia.panelJefe.SetActive(true);
@@ -71,11 +66,15 @@ namespace JuegoLenguajes.Cueva
 
         public static void OcultarJefe()
         {
-            instancia.jefe = null;
+            if (instancia == null) return;
+            instancia.vidaJefe = null;
             instancia.panelJefe.SetActive(false);
         }
 
-        public static void Victoria() => instancia.StartCoroutine(instancia.MostrarVictoria());
+        public static void Victoria()
+        {
+            if (instancia != null) instancia.StartCoroutine(instancia.MostrarVictoria());
+        }
 
         IEnumerator MostrarVictoria()
         {

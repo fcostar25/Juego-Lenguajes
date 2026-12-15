@@ -5,12 +5,13 @@ using UnityEngine.UI;
 
 namespace JuegoLenguajes.Comun
 {
-    /// <summary>Dibuja vida y alma, y funde a negro al morir. Solo escucha los eventos del jugador.</summary>
+    /// <summary>Dibuja corazones, alma y puntaje, y funde a negro al morir. Solo escucha los eventos del jugador.</summary>
     public class HUDJugador : MonoBehaviour
     {
         [SerializeField] RectTransform filaVida, filaAlma;
-        [SerializeField] Sprite vidaLlena, vidaVacia, almaLlena, almaVacia;
+        [SerializeField] Sprite vidaLlena, vidaMedia, vidaVacia, almaLlena, almaVacia;
         [SerializeField] Image fundido;
+        [SerializeField] Text puntos;
 
         readonly List<Image> iconosVida = new List<Image>(), iconosAlma = new List<Image>();
         JugadorVida vida;
@@ -30,10 +31,17 @@ namespace JuegoLenguajes.Comun
             PintarVida(vida.Vida, vida.VidaMaxima);
             PintarAlma(combate.Alma, combate.AlmaMaxima);
             Fundir(1f, 0f, 0f, 0.8f);
+
+            if (GameManager.Instancia == null) return;
+            GameManager.Instancia.EstadoCambiado += PintarPuntos;
+            PintarPuntos(0, GameManager.Instancia.Puntaje);
         }
+
+        void PintarPuntos(int vidas, int total) => puntos.text = $"PUNTOS  {total}";
 
         void OnDestroy()
         {
+            if (GameManager.Instancia != null) GameManager.Instancia.EstadoCambiado -= PintarPuntos;
             if (vida == null) return;
             vida.OnVidaCambiada -= PintarVida;
             vida.OnMuerte -= AlMorir;
@@ -42,12 +50,13 @@ namespace JuegoLenguajes.Comun
             combate.OnAlmaCambiada -= PintarAlma;
         }
 
-        void PintarVida(int actual, int maxima) => Pintar(iconosVida, filaVida, actual, maxima, vidaLlena, vidaVacia);
-        void PintarAlma(int actual, int maxima) => Pintar(iconosAlma, filaAlma, actual, maxima, almaLlena, almaVacia);
+        void PintarVida(int actual, int maxima) => Pintar(iconosVida, filaVida, actual, maxima, 2, vidaLlena, vidaMedia, vidaVacia);
+        void PintarAlma(int actual, int maxima) => Pintar(iconosAlma, filaAlma, actual, maxima, 1, almaLlena, almaLlena, almaVacia);
 
-        static void Pintar(List<Image> iconos, RectTransform fila, int actual, int maxima, Sprite lleno, Sprite vacio)
+        static void Pintar(List<Image> iconos, RectTransform fila, int actual, int maxima, int porIcono, Sprite lleno, Sprite medio, Sprite vacio)
         {
-            while (iconos.Count < maxima)
+            int total = maxima / porIcono;
+            while (iconos.Count < total)
             {
                 var imagen = new GameObject("Icono", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
                 imagen.transform.SetParent(fila, false);
@@ -57,8 +66,9 @@ namespace JuegoLenguajes.Comun
             }
             for (int i = 0; i < iconos.Count; i++)
             {
-                iconos[i].gameObject.SetActive(i < maxima);
-                iconos[i].sprite = i < actual ? lleno : vacio;
+                iconos[i].gameObject.SetActive(i < total);
+                int resto = actual - i * porIcono;
+                iconos[i].sprite = resto >= porIcono ? lleno : resto > 0 ? medio : vacio;
             }
         }
 

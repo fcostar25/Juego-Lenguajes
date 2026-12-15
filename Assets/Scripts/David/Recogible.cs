@@ -3,10 +3,10 @@ using UnityEngine;
 
 namespace JuegoLenguajes.Cueva
 {
-    /// <summary>Mejoras permanentes: espada, doble salto, vida máxima o alma máxima.</summary>
+    /// <summary>Mejoras permanentes: espada, dash, doble salto, vida máxima o alma máxima.</summary>
     public class Recogible : MonoBehaviour
     {
-        public enum Tipo { DobleSalto, VidaMaxima, AlmaMaxima, Espada }
+        public enum Tipo { DobleSalto, VidaMaxima, AlmaMaxima, Espada, Dash }
 
         [SerializeField] Tipo tipo;
         [SerializeField] Transform visual;
@@ -26,7 +26,11 @@ namespace JuegoLenguajes.Cueva
                     break;
                 case Tipo.Espada:
                     vida.GetComponent<JugadorCombate>().tieneEspada = true;
-                    InterfazCueva.Mensaje("ESPADA\nJ para atacar. Cada golpe recupera alma", 4.5f);
+                    InterfazCueva.Mensaje("ESPADA:  J para atacar. Cada golpe recupera alma", 5f);
+                    break;
+                case Tipo.Dash:
+                    vida.GetComponent<JugadorMovimiento>().puedeDash = true;
+                    InterfazCueva.Mensaje("IMPULSO\nL para salir disparado, también en el aire", 4.5f);
                     break;
                 case Tipo.VidaMaxima:
                     vida.AumentarVidaMaxima(1);

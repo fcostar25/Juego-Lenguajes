@@ -46,10 +46,7 @@ namespace JuegoLenguajes.Cueva.Editor
         {
             foreach (var c in new[] { AniComun, AniDavid, PreComun, PreComun + "Resources/", PreDavid }) Directory.CreateDirectory(c);
             AssetDatabase.Refresh();
-            const string mat = "Packages/com.unity.render-pipelines.universal/Runtime/Materials/";
-            lit = AssetDatabase.LoadAssetAtPath<Material>(mat + "Sprite-Lit-Default.mat");
-            unlit = AssetDatabase.LoadAssetAtPath<Material>(mat + "Sprite-Unlit-Default.mat");
-            prefabs.Clear();
+            Preparar();
 
             var plano = JsonUtility.FromJson<Plano>(File.ReadAllText(SprDavid + "Cueva/nivel_cueva.json"));
             ImportarSprites(plano);
@@ -57,6 +54,20 @@ namespace JuegoLenguajes.Cueva.Editor
             CrearEscena(plano);
             AssetDatabase.SaveAssets();
             Debug.Log("CUEVA: nivel construido");
+        }
+
+        /// <summary>Carga materiales y prefabs ya creados (también lo usan los constructores de los otros niveles).</summary>
+        public static void Preparar()
+        {
+            const string mat = "Packages/com.unity.render-pipelines.universal/Runtime/Materials/";
+            lit = AssetDatabase.LoadAssetAtPath<Material>(mat + "Sprite-Lit-Default.mat");
+            unlit = AssetDatabase.LoadAssetAtPath<Material>(mat + "Sprite-Unlit-Default.mat");
+            prefabs.Clear();
+            foreach (var guid in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Prefabs/Comun", "Assets/Prefabs/David" }))
+            {
+                var p = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
+                prefabs[p.name] = p;
+            }
         }
 
         // ------------------------------------------------------------------ Sprites
@@ -72,12 +83,13 @@ namespace JuegoLenguajes.Cueva.Editor
                 else if (n.StartsWith("orco_")) Tira(p, tam, 64, 45, new Vector2(0.53f, 13f / 45f));
                 else if (n.StartsWith("verdugo_")) Tira(p, tam, 100, 100, new Vector2(0.475f, 0.17f));
                 else if (n.StartsWith("espectro_")) Tira(p, tam, 34, 34, new Vector2(0.47f, 0.41f));
+                else if (n == "geiser") Tira(p, tam, 32, 96, new Vector2(0.5f, 0f));
                 else if (n == "corte") Tira(p, tam, 44, 40, new Vector2(0.5f, 0.5f));
                 else
                 {
                     var pivote = new Vector2(0.5f, 0.5f);
                     if (n.StartsWith("techo") || n == "estalactita" || n.StartsWith("viga") || n == "elevador") pivote.y = 1f;
-                    if (n.StartsWith("roca") || n.StartsWith("arb") || n == "ruina" || n == "puerta" || n == "cristales" || n == "soporte" || n == "barricada" || n == "reja" || n == "espada_objeto") pivote.y = 0f;
+                    if (n.StartsWith("roca") || n.StartsWith("arb") || n == "ruina" || n == "puerta" || n == "cristales" || n == "soporte" || n == "barricada" || n == "reja" || n == "espada_objeto" || n == "brillo") pivote.y = 0f;
                     Configurar(p, SpriteImportMode.Single, pivote, 16f);
                 }
             }
@@ -148,7 +160,7 @@ namespace JuegoLenguajes.Cueva.Editor
             imp.SaveAndReimport();
         }
 
-        static Sprite Spr(string ruta)
+        public static Sprite Spr(string ruta)
         {
             var s = AssetDatabase.LoadAssetAtPath<Sprite>(ruta + ".png");
             if (s == null) Debug.LogError("CUEVA: falta el sprite " + ruta);
@@ -157,7 +169,7 @@ namespace JuegoLenguajes.Cueva.Editor
 
         static Sprite Cueva(string n) => Spr(SprDavid + "Cueva/" + n);
 
-        static Sprite[] Cuadros(string ruta, params int[] indices)
+        public static Sprite[] Cuadros(string ruta, params int[] indices)
         {
             string n = Path.GetFileName(ruta);
             var todos = AssetDatabase.LoadAllAssetsAtPath(ruta + ".png").OfType<Sprite>().ToDictionary(s => s.name);
@@ -165,7 +177,7 @@ namespace JuegoLenguajes.Cueva.Editor
             return indices.Select(i => todos[$"{n}_{i}"]).ToArray();
         }
 
-        static AudioClip Aud(string ruta)
+        public static AudioClip Aud(string ruta)
         {
             var a = AssetDatabase.LoadAssetAtPath<AudioClip>(ruta + ".wav");
             if (a == null) Debug.LogError("CUEVA: falta el audio " + ruta);
@@ -183,9 +195,11 @@ namespace JuegoLenguajes.Cueva.Editor
         static AnimatorController Controlador(string carpeta, string nombre, params Estado[] estados)
         {
             string ruta = carpeta + nombre + ".controller";
-            AssetDatabase.DeleteAsset(ruta);
-            var control = AnimatorController.CreateAnimatorControllerAtPath(ruta);
+            // Se reutilizan los archivos existentes: otros niveles apuntan a ellos.
+            var control = AssetDatabase.LoadAssetAtPath<AnimatorController>(ruta);
+            if (control == null) control = AnimatorController.CreateAnimatorControllerAtPath(ruta);
             var maquina = control.layers[0].stateMachine;
+            foreach (var viejo in maquina.states) maquina.RemoveState(viejo.state);
             foreach (var e in estados)
             {
                 string rutaClip = $"{carpeta}{nombre}_{e.nombre}.anim";
@@ -202,8 +216,10 @@ namespace JuegoLenguajes.Cueva.Editor
                 var ajustes = AnimationUtility.GetAnimationClipSettings(clip);
                 ajustes.loopTime = e.bucle;
                 AnimationUtility.SetAnimationClipSettings(clip, ajustes);
-                AssetDatabase.DeleteAsset(rutaClip);
-                AssetDatabase.CreateAsset(clip, rutaClip);
+                clip.name = $"{nombre}_{e.nombre}";
+                var previo = AssetDatabase.LoadAssetAtPath<AnimationClip>(rutaClip);
+                if (previo == null) AssetDatabase.CreateAsset(clip, rutaClip);
+                else { EditorUtility.CopySerialized(clip, previo); clip = previo; }
                 var estado = maquina.AddState(e.nombre);
                 estado.motion = clip;
                 estado.writeDefaultValues = false;
@@ -214,7 +230,7 @@ namespace JuegoLenguajes.Cueva.Editor
         // ------------------------------------------------------------------ Ayudas
 
         /// <summary>Rellena los campos [SerializeField] de un componente: Poner(c, "campo", valor, ...).</summary>
-        static T Poner<T>(T componente, params object[] pares) where T : Component
+        public static T Poner<T>(T componente, params object[] pares) where T : Component
         {
             var so = new SerializedObject(componente);
             for (int i = 0; i < pares.Length; i += 2)
@@ -249,7 +265,7 @@ namespace JuegoLenguajes.Cueva.Editor
             }
         }
 
-        static GameObject Nuevo(string nombre, Transform padre = null, float x = 0, float y = 0)
+        public static GameObject Nuevo(string nombre, Transform padre = null, float x = 0, float y = 0)
         {
             var g = new GameObject(nombre);
             if (padre != null) g.transform.SetParent(padre, false);
@@ -257,7 +273,7 @@ namespace JuegoLenguajes.Cueva.Editor
             return g;
         }
 
-        static SpriteRenderer Dibujo(GameObject g, Sprite s, int orden, Material m = null)
+        public static SpriteRenderer Dibujo(GameObject g, Sprite s, int orden, Material m = null)
         {
             var r = g.AddComponent<SpriteRenderer>();
             r.sprite = s;
@@ -266,7 +282,7 @@ namespace JuegoLenguajes.Cueva.Editor
             return r;
         }
 
-        static Light2D Luz(Transform padre, float x, float y, Color color, float intensidad, float radio)
+        public static Light2D Luz(Transform padre, float x, float y, Color color, float intensidad, float radio)
         {
             var l = Nuevo("Luz", padre, x, y).AddComponent<Light2D>();
             l.lightType = Light2D.LightType.Point;
@@ -294,7 +310,7 @@ namespace JuegoLenguajes.Cueva.Editor
             return prefabs[p.name] = p;
         }
 
-        static GameObject Colocar(string prefab, Transform padre, float x, float y)
+        public static GameObject Colocar(string prefab, Transform padre, float x, float y)
         {
             var g = (GameObject)PrefabUtility.InstantiatePrefab(prefabs[prefab], padre);
             g.transform.localPosition = new Vector3(x, y);
@@ -358,6 +374,9 @@ namespace JuegoLenguajes.Cueva.Editor
         static void CrearPrefabs()
         {
             LayerMask suelo = 1 << CapaSuelo, jugador = 1 << CapaJugador;
+            Rigidbody2D rb;
+            SpriteRenderer dib;
+            Animator ani;
             var chispas = Particulas("FX_Golpe", Color.white, new Color(1f, 0.85f, 0.5f), 10, 9f, 1f, 0.35f, 0.22f, PreComun);
             var polvo = Particulas("FX_Polvo", new Color(0.75f, 0.85f, 0.9f, 0.8f), new Color(0.5f, 0.6f, 0.7f, 0.6f), 8, 3f, 0.2f, 0.45f, 0.25f, PreComun);
             var curar = Particulas("FX_Alma", new Color(0.6f, 1f, 1f), new Color(0.2f, 0.7f, 0.9f), 24, 4f, -0.5f, 0.9f, 0.25f, PreComun);
@@ -379,7 +398,7 @@ namespace JuegoLenguajes.Cueva.Editor
             var flecha = Guardar(g, PreComun);
 
             string c = SprComun + "caballero_";
-            var animJugador = Controlador(AniComun, "Caballero",
+            Controlador(AniComun, "Caballero",
                 new Estado("Quieto", Cuadros(c + "quieto"), true, 0.12f),
                 new Estado("Caminar", Cuadros(c + "caminar"), true, 0.07f),
                 new Estado("Saltar", Cuadros(c + "caminar", 1), true, 0.2f),
@@ -393,46 +412,10 @@ namespace JuegoLenguajes.Cueva.Editor
                 new Estado("Muerte", Cuadros(c + "muerte"), false, 0.14f));
 
             g = Nuevo("Jugador");
-            g.tag = "Player";
-            g.layer = CapaJugador;
-            var rb = g.AddComponent<Rigidbody2D>();
-            rb.gravityScale = 0f;                      // la gravedad la calcula JugadorMovimiento
-            rb.freezeRotation = true;
-            rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
-            rb.interpolation = RigidbodyInterpolation2D.Interpolate;
-            rb.sleepMode = RigidbodySleepMode2D.NeverSleep;
-            const string rutaFisica = PreComun + "SinFriccion.physicsMaterial2D";
-            var fisica = AssetDatabase.LoadAssetAtPath<PhysicsMaterial2D>(rutaFisica);
-            if (fisica == null)
-            {
-                fisica = new PhysicsMaterial2D("SinFriccion") { friction = 0f, bounciness = 0f };
-                AssetDatabase.CreateAsset(fisica, rutaFisica);
-            }
-            var capsula = g.AddComponent<CapsuleCollider2D>();
-            capsula.size = new Vector2(0.72f, 1.1f);
-            capsula.offset = new Vector2(0f, 0.56f);
-            capsula.sharedMaterial = fisica;
-            var v = Nuevo("Visual", g.transform);
-            var dib = Dibujo(v, Cuadros(c + "quieto")[0], 12);
-            var ani = v.AddComponent<Animator>();
-            ani.runtimeAnimatorController = animJugador;
-            Luz(g.transform, 0f, 0.8f, new Color(1f, 0.93f, 0.8f), 0.85f, 7.5f);
-            g.AddComponent<EntradaJugador>();
-            Poner(g.AddComponent<JugadorMovimiento>(), "capaSuelo", (int)suelo, "sonidoSalto", Aud(AudComun + "salto"),
-                "sonidoDobleSalto", Aud(AudComun + "doble_salto"), "sonidoDash", Aud(AudComun + "dash"), "particulasPolvo", polvo);
-            Poner(g.AddComponent<JugadorVida>(), "visual", dib, "sonidoDano", Aud(AudComun + "dano"), "sonidoMuerte", Aud(AudComun + "muerte"));
-            Poner(g.AddComponent<JugadorCombate>(), "prefabCorte", corte, "prefabFlecha", flecha.GetComponent<Flecha>(),
-                "sonidoEspada", Aud(AudComun + "espada"), "sonidoGolpe", Aud(AudComun + "golpe"), "sonidoArco", Aud(AudComun + "arco"),
-                "sonidoCurar", Aud(AudComun + "curar"), "particulasGolpe", chispas, "particulasCurar", curar);
-            Poner(g.AddComponent<JugadorAnimacion>(), "animador", ani, "visual", dib);
+            ArmarJugador(g);
             Guardar(g, PreComun);
             CrearHUD();
-
-            // Puente para que el Nivel 3 conserve arco y dash
-            g = Nuevo("HabilidadesNivel3");
-            Poner(g.AddComponent<HabilidadesNivel3>(), "prefabFlecha", flecha.GetComponent<Flecha>(), "prefabCorte", corte,
-                "sonidoEspada", Aud(AudComun + "espada"), "sonidoArco", Aud(AudComun + "arco"), "sonidoDash", Aud(AudComun + "dash"));
-            Guardar(g, PreComun + "Resources/");
+            CrearInterfaz();
 
             // --- Enemigos
             c = SprDavid + "Orco/orco_";
@@ -581,6 +564,43 @@ namespace JuegoLenguajes.Cueva.Editor
             Guardar(g, PreDavid);
         }
 
+        /// <summary>Convierte un objeto vacío en el caballero común. Lo usan los tres niveles.</summary>
+        public static void ArmarJugador(GameObject g)
+        {
+            g.tag = "Player";
+            g.layer = CapaJugador;
+            var rb = g.AddComponent<Rigidbody2D>();
+            rb.gravityScale = 0f;                      // la gravedad la calcula JugadorMovimiento
+            rb.freezeRotation = true;
+            rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+            rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+            rb.sleepMode = RigidbodySleepMode2D.NeverSleep;
+            const string rutaFisica = PreComun + "SinFriccion.physicsMaterial2D";
+            var fisica = AssetDatabase.LoadAssetAtPath<PhysicsMaterial2D>(rutaFisica);
+            if (fisica == null)
+            {
+                fisica = new PhysicsMaterial2D("SinFriccion") { friction = 0f, bounciness = 0f };
+                AssetDatabase.CreateAsset(fisica, rutaFisica);
+            }
+            var capsula = g.AddComponent<CapsuleCollider2D>();
+            capsula.size = new Vector2(0.72f, 1.1f);
+            capsula.offset = new Vector2(0f, 0.56f);
+            capsula.sharedMaterial = fisica;
+            var v = Nuevo("Visual", g.transform);
+            var dib = Dibujo(v, Cuadros(SprComun + "caballero_quieto")[0], 12);
+            var ani = v.AddComponent<Animator>();
+            ani.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(AniComun + "Caballero.controller");
+            Luz(g.transform, 0f, 0.8f, new Color(1f, 0.93f, 0.8f), 0.85f, 7.5f);
+            g.AddComponent<EntradaJugador>();
+            Poner(g.AddComponent<JugadorMovimiento>(), "capaSuelo", 1 << CapaSuelo, "sonidoSalto", Aud(AudComun + "salto"),
+                "sonidoDobleSalto", Aud(AudComun + "doble_salto"), "sonidoDash", Aud(AudComun + "dash"), "particulasPolvo", prefabs["FX_Polvo"]);
+            Poner(g.AddComponent<JugadorVida>(), "visual", dib, "sonidoDano", Aud(AudComun + "dano"), "sonidoMuerte", Aud(AudComun + "muerte"));
+            Poner(g.AddComponent<JugadorCombate>(), "prefabCorte", prefabs["Corte"], "prefabFlecha", prefabs["Flecha"].GetComponent<Flecha>(),
+                "sonidoEspada", Aud(AudComun + "espada"), "sonidoGolpe", Aud(AudComun + "golpe"), "sonidoArco", Aud(AudComun + "arco"),
+                "sonidoCurar", Aud(AudComun + "curar"), "particulasGolpe", prefabs["FX_Golpe"], "particulasCurar", prefabs["FX_Alma"]);
+            Poner(g.AddComponent<JugadorAnimacion>(), "animador", ani, "visual", dib);
+        }
+
         static GameObject Enemigo(string nombre, Sprite s, RuntimeAnimatorController control, float gravedad, Vector2 centro, Vector2 tam, bool trigger,
             out SpriteRenderer dib, out Animator ani, out BoxCollider2D col)
         {
@@ -663,16 +683,22 @@ namespace JuegoLenguajes.Cueva.Editor
             return r;
         }
 
+        /// <summary>Corazones dibujados por Jorge para el Nivel 1, ahora comunes a todo el juego.</summary>
+        static Sprite Corazon(string cual) =>
+            AssetDatabase.LoadAllAssetsAtPath($"Assets/Sprites/Jorge/Generados/corazon_{cual}.png").OfType<Sprite>().First();
+
         static void CrearHUD()
         {
             var lienzo = Lienzo("HUDJugador", 10);
             var vida = Fila("Vida", lienzo.transform, -40, new Vector2(55, 55));
             var alma = Fila("Alma", lienzo.transform, -108, new Vector2(28, 40));
+            var puntos = Texto(Marco("Puntos", lienzo.transform, Vector2.one, Vector2.one, Vector2.one, new Vector2(-48, -40), new Vector2(400, 50)), 30, new Color(1f, 0.91f, 0.72f));
+            puntos.alignment = TextAnchor.MiddleRight;
             var negro = Marco("Fundido", lienzo.transform, Vector2.zero, Vector2.one, Vector2.one * 0.5f, Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>();
             negro.color = Color.clear;
             negro.raycastTarget = false;
             Poner(lienzo.gameObject.AddComponent<HUDJugador>(), "filaVida", vida, "filaAlma", alma, "fundido", negro,
-                "vidaLlena", Spr(SprComun + "hud_vida"), "vidaVacia", Spr(SprComun + "hud_vida_vacia"),
+                "vidaLlena", Corazon("lleno"), "vidaMedia", Corazon("medio"), "vidaVacia", Corazon("vacio"), "puntos", puntos,
                 "almaLlena", Spr(SprComun + "hud_alma"), "almaVacia", Spr(SprComun + "hud_alma_vacia"));
             Guardar(lienzo.gameObject, PreComun);
         }
@@ -680,13 +706,9 @@ namespace JuegoLenguajes.Cueva.Editor
         static void CrearInterfaz()
         {
             var lienzo = Lienzo("InterfazCueva", 5);
-            lienzo.transform.SetParent(raiz, false);
             Vector2 medio = Vector2.one * 0.5f;
             var titulo = Texto(Marco("Titulo", lienzo.transform, medio, medio, medio, new Vector2(0, 190), new Vector2(1600, 120)), 76, new Color(0.92f, 0.95f, 1f));
             var mensaje = Texto(Marco("Mensaje", lienzo.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 110), new Vector2(1500, 120)), 38, new Color(0.85f, 0.97f, 1f));
-
-            var puntos = Texto(Marco("Puntos", lienzo.transform, Vector2.one, Vector2.one, Vector2.one, new Vector2(-48, -40), new Vector2(400, 50)), 30, new Color(1f, 0.91f, 0.72f));
-            puntos.alignment = TextAnchor.MiddleRight;
 
             var panel = Marco("Jefe", lienzo.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 46), new Vector2(1000, 22));
             panel.gameObject.AddComponent<Image>().color = new Color(0.05f, 0.04f, 0.08f, 0.85f);
@@ -701,8 +723,9 @@ namespace JuegoLenguajes.Cueva.Editor
             Texto(Marco("Texto", victoria, medio, medio, medio, new Vector2(0, 40), new Vector2(1600, 200)), 84, new Color(0.95f, 0.9f, 0.7f), "CUEVA SUPERADA");
             Texto(Marco("Detalle", victoria, medio, medio, medio, new Vector2(0, -60), new Vector2(1600, 80)), 36, new Color(0.8f, 0.85f, 0.95f), "Un calor sube desde lo profundo...");
 
-            Poner(lienzo.gameObject.AddComponent<InterfazCueva>(), "titulo", titulo, "mensaje", mensaje, "nombreJefe", nombre, "puntos", puntos,
+            Poner(lienzo.gameObject.AddComponent<InterfazCueva>(), "titulo", titulo, "mensaje", mensaje, "nombreJefe", nombre,
                 "panelJefe", panel.gameObject, "barraJefe", barra, "panelVictoria", grupo);
+            Guardar(lienzo.gameObject, PreDavid);
         }
 
         // ------------------------------------------------------------------ Escena
@@ -713,10 +736,10 @@ namespace JuegoLenguajes.Cueva.Editor
             raiz = Nuevo("NivelCueva").transform;
 
             var jugador = Colocar("Jugador", null, 6f, 30f);
-            Poner(jugador.GetComponent<JugadorCombate>(), "tieneEspada", false);   // llega solo con el arco del Nivel 1
+            Poner(jugador.GetComponent<JugadorMovimiento>(), "puedeDash", false);   // el impulso se consigue aquí
             CrearCamara(jugador.transform, plano);
             PrefabUtility.InstantiatePrefab(prefabs["HUDJugador"]);
-            CrearInterfaz();
+            Colocar("InterfazCueva", raiz, 0f, 0f);
             CrearFondo();
             CrearTerreno(plano);
             CrearDecoracion();
@@ -873,12 +896,10 @@ namespace JuegoLenguajes.Cueva.Editor
 
             // Carteles
             void Letrero(float x, float y, string texto, float s = 4.5f) => Poner(Colocar("Cartel", piezas, x, y).GetComponent<Cartel>(), "texto", texto, "duracion", s);
-            Letrero(6f, 30f, "A / D  moverte     ESPACIO  saltar     L  dash", 5f);
-            Letrero(10.5f, 30f, "K  arco: cada flecha gasta una gota de alma");
+            Letrero(24f, 30f, "Mantén  Q  en el suelo para curarte (cuesta 3 de alma)", 5f);
             Letrero(35.5f, 30f, "En el aire:  S + J  golpea hacia abajo y rebota\nS + ESPACIO  baja de los tablones", 6f);
-            Letrero(47f, 10f, "Mantén  Q  en el suelo para curarte (cuesta 3 de alma)", 5f);
 
-            // Llegada por el portal del Nivel 1 y espada en el camino
+            // Llegada por el portal del Nivel 1 y el impulso en el camino
             var portalSprites = AssetDatabase.LoadAllAssetsAtPath("Assets/Sprites/Jorge/Generados/portal.png").OfType<Sprite>()
                 .OrderBy(s => s.rect.x).ToArray();
             if (portalSprites.Length > 0)
@@ -888,12 +909,7 @@ namespace JuegoLenguajes.Cueva.Editor
                 Luz(entrada.transform, 0f, 1.5f, new Color(0.7f, 0.45f, 1f), 1.6f, 6f);
                 Poner(entrada.AddComponent<PortalEntrada>(), "cuadros", portalSprites);
             }
-            var espada = Colocar("Recogible", piezas, 9f, 30f);
-            Poner(espada.GetComponent<Recogible>(), "tipo", Recogible.Tipo.Espada);
-            espada.GetComponentInChildren<SpriteRenderer>().sprite = Cueva("espada_objeto");
-            var zonaEspada = espada.GetComponent<BoxCollider2D>();
-            zonaEspada.offset = new Vector2(0f, 3f);
-            zonaEspada.size = new Vector2(1.4f, 6f);
+            PonerRecogible(piezas, 9f, 30f, Recogible.Tipo.Dash, "impulso");
 
             // Cristales
             void Hilera(float desde, float hasta, float y) { for (float x = desde + 0.75f; x < hasta - 0.4f; x += 1.5f) Colocar("Cristales", piezas, x, y); }
@@ -952,7 +968,19 @@ namespace JuegoLenguajes.Cueva.Editor
             Poner((JefeVerdugo)jefes[0], "arena", new Rect(138f, 34f, 25f, 13f));
         }
 
-        static PuertaReja Reja(Transform padre, float x, float y, float alto)
+        /// <summary>Mejora imposible de saltarse: su zona es tan alta como el pasillo.</summary>
+        public static GameObject PonerRecogible(Transform padre, float x, float y, Recogible.Tipo tipo, string dibujo)
+        {
+            var g = Colocar("Recogible", padre, x, y);
+            Poner(g.GetComponent<Recogible>(), "tipo", tipo);
+            g.GetComponentInChildren<SpriteRenderer>().sprite = Cueva(dibujo);
+            var zona = g.GetComponent<BoxCollider2D>();
+            zona.offset = new Vector2(0f, 3f);
+            zona.size = new Vector2(1.4f, 6f);
+            return g;
+        }
+
+        public static PuertaReja Reja(Transform padre, float x, float y, float alto)
         {
             var g = Colocar("Reja", padre, x, y);
             var caja = g.GetComponent<BoxCollider2D>();

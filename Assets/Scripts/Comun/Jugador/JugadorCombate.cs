@@ -52,6 +52,9 @@ namespace JuegoLenguajes.Comun
         /// <summary>Cambia con cada ataque: la animación sabe que debe reiniciarse.</summary>
         public int NumeroAccion { get; private set; }
 
+        /// <summary>Flechas más rápidas y sin gastar alma (premio temporal).</summary>
+        public bool ArcoPotenciado { get; set; }
+
         /// <summary>(alma actual, alma máxima)</summary>
         public event Action<int, int> OnAlmaCambiada;
 
@@ -61,6 +64,7 @@ namespace JuegoLenguajes.Comun
             vida = GetComponent<JugadorVida>();
             entrada = GetComponent<EntradaJugador>();
             mascaraObjetivos = ~(1 << gameObject.layer);
+            almaMaxima += ProgresoJugador.AlmaExtra;
             Alma = almaMaxima / 2;
         }
 
@@ -85,7 +89,7 @@ namespace JuegoLenguajes.Comun
             }
             else if (Time.time < siguienteAtaque) return;
             else if (entrada.EspadaPulsada && tieneEspada) StartCoroutine(AtacarConEspada());
-            else if (entrada.ArcoPulsado && tieneArco && Alma >= costoFlecha) StartCoroutine(Disparar());
+            else if (entrada.ArcoPulsado && tieneArco && (ArcoPotenciado || Alma >= costoFlecha)) StartCoroutine(Disparar());
         }
 
         void Empezar(Accion accion, float duracion)
@@ -144,8 +148,8 @@ namespace JuegoLenguajes.Comun
 
         IEnumerator Disparar()
         {
-            siguienteAtaque = Time.time + esperaArco;
-            CambiarAlma(-costoFlecha);
+            siguienteAtaque = Time.time + (ArcoPotenciado ? esperaArco * 0.5f : esperaArco);
+            if (!ArcoPotenciado) CambiarAlma(-costoFlecha);
             Empezar(Accion.Arco, 0.4f);
             int dir = movimiento.Direccion;
             yield return new WaitForSeconds(0.14f);
@@ -188,6 +192,7 @@ namespace JuegoLenguajes.Comun
 
         public void AumentarAlmaMaxima(int cantidad)
         {
+            ProgresoJugador.AlmaExtra += cantidad;
             almaMaxima += cantidad;
             CambiarAlma(almaMaxima);
         }

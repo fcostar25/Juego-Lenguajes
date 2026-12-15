@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using IDanableComun = JuegoLenguajes.Comun.IDanable;
 
 namespace Superficie
 {
@@ -8,12 +9,14 @@ namespace Superficie
     /// y dano por contacto (medio corazon). Cada enemigo concreto define su IA.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
-    public abstract class EnemigoBase : MonoBehaviour, IDaniable
+    public abstract class EnemigoBase : MonoBehaviour, IDaniable, IDanableComun
     {
         [Header("Vida y dano")]
         public int vidaMaxima = 3;
         [Tooltip("Dano al tocar al jugador, en medios corazones.")]
         public int danioContacto = 1;
+        [Tooltip("Puntaje que da al morir.")]
+        public int puntos = 50;
         public Vector2 tamanoContacto = new Vector2(0.7f, 0.9f);
         public Vector2 offsetContacto = new Vector2(0f, 0.45f);
 
@@ -52,6 +55,14 @@ namespace Superficie
         }
 
         // ------------------------------------------------------------------ dano
+        /// <summary>Entrada comun: asi la espada y las flechas del caballero (dano 2) los golpean. Aqui 1 golpe = 1 punto.</summary>
+        bool IDanableComun.RecibirDano(int cantidad, Vector2 origen)
+        {
+            if (muerto) return false;
+            RecibirDanio(Mathf.Max(1, cantidad / 2), origen);
+            return true;
+        }
+
         public virtual void RecibirDanio(int cantidad, Vector2 origen)
         {
             if (muerto) return;
@@ -76,6 +87,7 @@ namespace Superficie
             render.color = Color.white;
             rb.linearVelocity = Vector2.zero;
             if (anim != null) anim.Reproducir(animacionMuerte, true);
+            if (GameManager.Instancia != null) GameManager.Instancia.SumarPuntos(puntos);
             AlMorir();
             StartCoroutine(Desvanecer(anim != null ? anim.Duracion(animacionMuerte) : 0.3f));
         }

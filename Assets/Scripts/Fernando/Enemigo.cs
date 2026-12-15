@@ -1,10 +1,12 @@
 using System.Collections;
 using System.Linq;
+using JuegoLenguajes.Comun;
+using JuegoLenguajes.Cueva;
 using UnityEngine;
 
 // Clase base de los enemigos del Nivel 3: vida, maquina de estados y parpadeo de dano. Autor: Fernando Costa.
 [RequireComponent(typeof(Rigidbody2D))]
-public abstract class Enemigo : MonoBehaviour
+public abstract class Enemigo : MonoBehaviour, IDanable, IReiniciable
 {
     protected enum Estado { Patrullar, Perseguir, Atacar, Muerto }
 
@@ -22,6 +24,9 @@ public abstract class Enemigo : MonoBehaviour
 
     private int vida;
     private float proximoAtaque;
+    private Vector3 posicionInicial;
+
+    public int VidaMaxima => vidaMaxima;
 
     // Propiedad validada: la vida siempre queda entre 0 y vidaMaxima.
     public int Vida
@@ -38,6 +43,27 @@ public abstract class Enemigo : MonoBehaviour
         sprite = GetComponent<SpriteRenderer>();
         animator = GetComponent<Animator>();
         Vida = vidaMaxima;
+        posicionInicial = transform.position;
+    }
+
+    // Entrada comun: la espada y las flechas del caballero (dano 2) quitan 1 punto por golpe.
+    bool IDanable.RecibirDano(int cantidad, Vector2 origen)
+    {
+        if (EstaMuerto) return false;
+        RecibirDanio(Mathf.Max(1, cantidad / 2));
+        return true;
+    }
+
+    // Cuando el jugador muere y vuelve al altar, los enemigos tambien vuelven.
+    public virtual void Reiniciar()
+    {
+        CancelInvoke();
+        StopAllCoroutines();
+        gameObject.SetActive(true);
+        transform.position = posicionInicial;
+        sprite.color = Color.white;
+        estado = Estado.Patrullar;
+        Vida = vidaMaxima;
     }
 
     protected virtual void Start()
@@ -46,7 +72,7 @@ public abstract class Enemigo : MonoBehaviour
         if (objeto != null) jugador = objeto.transform;
     }
 
-    private void Update()
+    protected virtual void Update()
     {
         if (EstaMuerto || jugador == null) return;
 
@@ -93,8 +119,15 @@ public abstract class Enemigo : MonoBehaviour
     protected void MoverHacia(float destinoX)
     {
         float direccion = Mathf.Sign(destinoX - transform.position.x);
-        rb.linearVelocity = new Vector2(direccion * velocidad, rb.linearVelocity.y);
+        rb.linearVelocity = new Vector2(HaySuelo(direccion) ? direccion * velocidad : 0f, rb.linearVelocity.y);
         sprite.flipX = direccion < 0f;
+    }
+
+    // No camina hacia la lava.
+    protected bool HaySuelo(float direccion)
+    {
+        Vector2 pie = (Vector2)transform.position + Vector2.right * direccion * 0.7f;
+        return Physics2D.Raycast(pie, Vector2.down, 4f, 1 << 6);
     }
 
     protected void DaniarJugador(int danio)
@@ -116,8 +149,10 @@ public abstract class Enemigo : MonoBehaviour
         estado = Estado.Muerto;
         rb.linearVelocity = Vector2.zero;
         ActivarAnimacion("Morir");
-        Destroy(gameObject, 1f);
+        Invoke(nameof(Ocultar), 1f);
     }
+
+    private void Ocultar() => gameObject.SetActive(false);
 
     private IEnumerator Parpadear()
     {

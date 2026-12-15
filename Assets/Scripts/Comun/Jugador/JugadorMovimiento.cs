@@ -56,6 +56,10 @@ namespace JuegoLenguajes.Comun
         /// <summary>Otros scripts lo activan para dejar quieto al personaje (curarse, morir).</summary>
         public bool Inmovil { get; set; }
 
+        /// <summary>Efectos temporales del nivel (1 = normal).</summary>
+        public float MultiplicadorVelocidad { get; set; } = 1f;
+        public float MultiplicadorSalto { get; set; } = 1f;
+
         public event Action OnAterrizar;
 
         void Awake()
@@ -98,7 +102,7 @@ namespace JuegoLenguajes.Comun
             float h = Inmovil ? 0f : entrada.Horizontal;
             if (relojEmpuje <= 0f)
             {
-                v.x = Mathf.MoveTowards(v.x, h * velocidad + plataforma.x, aceleracion * Time.fixedDeltaTime);
+                v.x = Mathf.MoveTowards(v.x, h * velocidad * MultiplicadorVelocidad + plataforma.x, aceleracion * Time.fixedDeltaTime);
                 if (h != 0) Direccion = (int)h;
             }
 
@@ -131,7 +135,7 @@ namespace JuegoLenguajes.Comun
             relojMemoria = relojCoyote = 0f;
             saltoCortable = true;
             EnSuelo = false;
-            return velocidadSalto;
+            return velocidadSalto * Mathf.Sqrt(MultiplicadorSalto);   // la raíz hace que el factor sea sobre la altura
         }
 
         Vector2 ComprobarSuelo()

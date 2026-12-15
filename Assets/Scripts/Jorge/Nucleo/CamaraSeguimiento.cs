@@ -31,7 +31,13 @@ namespace Superficie
             Instancia = this;
             cam = GetComponent<Camera>();
             posBase = transform.position;
+            JuegoLenguajes.Comun.CamaraSeguimiento.AlSacudir += SacudirComun;
         }
+
+        void OnDestroy() => JuegoLenguajes.Comun.CamaraSeguimiento.AlSacudir -= SacudirComun;
+
+        // Golpes de espada y dano del caballero comun
+        static void SacudirComun(float fuerza, float duracion) => Temblar(duracion, fuerza);
 
         void LateUpdate()
         {

@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -17,8 +16,8 @@ namespace Superficie
         public Transform puntoInicio;
         [Tooltip("Si el jugador cae por debajo de esta altura, perdio por caida.")]
         public float alturaCaida = 1f;
-        [Tooltip("Dano por caer al vacio, en medios corazones (2 = 1 corazon).")]
-        public int danioCaida = 2;
+        [Tooltip("Corazones que quita caer al agua.")]
+        public int danioCaida = 1;
         public string escenaMenu = "MenuPrincipal";
 
         /// <summary>Se dispara cuando el jugador reaparece tras morir (reinicia al jefe).</summary>
@@ -26,26 +25,49 @@ namespace Superficie
 
         public bool Pausado { get; private set; }
 
-        Vector3 puntoReaparicion;
-        bool ocupado;
+        bool saliendo;
 
         void Awake()
         {
             Instancia = this;
             Time.timeScale = 1f;
-            puntoReaparicion = puntoInicio != null ? puntoInicio.position : Vector3.zero;
         }
 
-        void Start() => CamaraSeguimiento.Instancia?.Saltar();
+        void Start()
+        {
+            CamaraSeguimiento.Instancia?.Saltar();
+            if (jugador == null) return;
+            if (puntoInicio != null) jugador.Comun.PuntoReaparicion = puntoInicio.position;
+            jugador.Comun.OnMuerte += AvisarMuerte;
+            jugador.Comun.OnReaparecer += Reaparecer;
+        }
+
+        void OnDestroy()
+        {
+            if (jugador == null) return;
+            jugador.Comun.OnMuerte -= AvisarMuerte;
+            jugador.Comun.OnReaparecer -= Reaparecer;
+        }
+
+        void AvisarMuerte() => HUDNivel.Mensaje("Has caído...", 2f);
+
+        // La muerte, el fundido y la curacion los hace el caballero comun; aqui solo se reinicia el nivel.
+        void Reaparecer()
+        {
+            AlReaparecer?.Invoke();
+            jugador.GetComponent<EfectosEstado>()?.Limpiar();
+            CamaraSeguimiento.Instancia?.Saltar();
+        }
 
         void Update()
         {
             if (jugador == null) return;
 
-            if (!ocupado && !jugador.Muerto && jugador.transform.position.y < alturaCaida)
-                StartCoroutine(CaidaAlVacio());
+            // Cae al agua: pierde vida y vuelve al ultimo suelo firme (igual que los pinchos de la cueva)
+            if (!saliendo && !jugador.Muerto && jugador.transform.position.y < alturaCaida)
+                jugador.Comun.DanoDePeligro(danioCaida);
 
-            if (Controles.PausaPresionada && !ocupado && !(PanelControles.Instancia != null && PanelControles.Instancia.Visible))
+            if (Controles.PausaPresionada && !saliendo && !(PanelControles.Instancia != null && PanelControles.Instancia.Visible))
                 AlternarPausa();
             if (Pausado && Controles.TeclaReiniciar)
             {
@@ -63,70 +85,16 @@ namespace Superficie
 
         public void ActivarCheckpoint(Vector3 posicion)
         {
-            puntoReaparicion = posicion;
+            jugador.Comun.PuntoReaparicion = posicion;
             jugador.Curar(jugador.MaxMedios); // descansar en el checkpoint recupera la vida
             HUDNivel.Mensaje("Punto de control — vida recuperada");
         }
 
-        IEnumerator CaidaAlVacio()
+        public void CargarEscena(string nombre)
         {
-            ocupado = true;
-            jugador.Golpear(danioCaida, jugador.transform.position, true, false);
-            if (jugador.Muerto) yield break; // la muerte la maneja RutinaMuerte
-            HUDNivel.Mensaje("¡Cuidado con los precipicios!");
-            yield return Fundido(1f, 0.25f);
-            jugador.transform.position = puntoReaparicion;
-            jugador.GetComponent<JugadorMovimiento>()?.Detener();
-            jugador.HacerInvulnerable(1.2f);
-            CamaraSeguimiento.Instancia?.Saltar();
-            yield return Fundido(0f, 0.25f);
-            ocupado = false;
-        }
-
-        public void JugadorMurio() => StartCoroutine(RutinaMuerte());
-
-        IEnumerator RutinaMuerte()
-        {
-            ocupado = true;
-            HUDNivel.Mensaje("Has caído...", 2f);
-            yield return new WaitForSeconds(1.3f);
-            yield return Fundido(1f, 0.5f);
-            AlReaparecer?.Invoke();
-            jugador.GetComponent<EfectosEstado>()?.Limpiar();
-            jugador.Revivir(puntoReaparicion);
-            CamaraSeguimiento.Instancia?.Saltar();
-            yield return new WaitForSeconds(0.2f);
-            yield return Fundido(0f, 0.5f);
-            ocupado = false;
-        }
-
-        public void CargarEscena(string nombre) => StartCoroutine(RutinaCargar(nombre));
-
-        IEnumerator RutinaCargar(string nombre)
-        {
-            ocupado = true;
-            yield return Fundido(1f, 0.8f);
-            if (Application.CanStreamedLevelBeLoaded(nombre)) SceneManager.LoadScene(nombre);
-            else
-            {
-                Debug.LogWarning($"La escena '{nombre}' no esta en Build Settings. Se reinicia el nivel.");
-                SceneManager.LoadScene(SceneManager.GetActiveScene().name);
-            }
-        }
-
-        IEnumerator Fundido(float alfaFinal, float duracion)
-        {
-            var hud = HUDNivel.Instancia;
-            if (hud == null) yield break;
-            float inicio = hud.AlfaFundido;
-            float t = 0f;
-            while (t < duracion)
-            {
-                t += Time.unscaledDeltaTime;
-                hud.AlfaFundido = Mathf.Lerp(inicio, alfaFinal, t / duracion);
-                yield return null;
-            }
-            hud.AlfaFundido = alfaFinal;
+            if (saliendo) return;
+            saliendo = true;
+            JuegoLenguajes.Comun.TransicionNiveles.Ir(nombre);
         }
     }
 }

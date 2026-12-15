@@ -124,14 +124,29 @@ namespace Superficie.EditorNivel
                 decor.Add(Extra("Arbusto_" + k, new Rect(272, 400 - (k + 1) * 48, 128, 48), new Vector2(0.5f, 0f)));
             for (int k = 0; k < 3; k++)
                 decor.Add(Extra("Roca_" + k, new Rect(k * 80, 400 - 368, 80, 32), new Vector2(0.5f, 0f)));
+            void Pieza(string n, int x, int yArriba, int w, int h) =>
+                decor.Add(Extra(n, new Rect(x, 400 - yArriba - h, w, h), new Vector2(0.5f, 0f)));
+            Pieza("Tronco", 160, 64, 32, 96);
+            Pieza("TroncoCopa", 144, 0, 48, 64);
+            Pieza("HongoGrande_0", 257, 247, 30, 25);
+            Pieza("HongoGrande_1", 290, 240, 28, 32);
+            Pieza("HongoChico_0", 241, 241, 13, 14);
+            Pieza("HongoChico_1", 241, 256, 13, 14);
+            Pieza("FlorAzul", 242, 272, 14, 32);
+            Pieza("Lavanda", 273, 274, 16, 30);
+            Pieza("Helecho", 320, 358, 32, 25);
             CortarRejilla(TILES, 16, 16, new Vector2(0.5f, 0.5f), extras: decor.ToArray());
 
             CortarRejilla(CIELO, 480, 272, new Vector2(0.5f, 0.5f));
-            Cortar(ARBOLES, new[]
+            // La hoja trae el bosque en tres piezas separadas (izquierda, centro repetible, derecha)
+            var bosque = new List<RectoExtra>();
+            foreach (var (tono, x0) in new[] { ("Oscuros", 0), ("Claros", 352) })
             {
-                Extra("Arboles_Oscuros", new Rect(0, 0, 352, 256), new Vector2(0.5f, 0f)),
-                Extra("Arboles_Claros", new Rect(352, 0, 352, 256), new Vector2(0.5f, 0f)),
-            });
+                bosque.Add(Extra($"Arboles_{tono}_Izq", new Rect(x0, 0, 96, 256), Vector2.zero));
+                bosque.Add(Extra($"Arboles_{tono}_Centro", new Rect(x0 + 112, 0, 96, 256), Vector2.zero));
+                bosque.Add(Extra($"Arboles_{tono}_Der", new Rect(x0 + 224, 0, 128, 256), Vector2.zero));
+            }
+            Cortar(ARBOLES, bosque);
 
             // Sprites dibujados para el nivel
             foreach (var n in new[] { "corazon_lleno", "corazon_medio", "corazon_vacio" })
@@ -266,7 +281,7 @@ namespace Superficie.EditorNivel
         // ================================================================== prefabs
         class Prefabs
         {
-            public GameObject jugador, flecha, orco, caracol, abeja, jabali, golem, proyectil, portal, checkpoint;
+            public GameObject jugador, orco, caracol, abeja, jabali, golem, proyectil, portal, checkpoint;
             public PhysicsMaterial2D sinFriccion;
         }
 
@@ -337,31 +352,17 @@ namespace Superficie.EditorNivel
                 AssetDatabase.CreateAsset(p.sinFriccion, rutaMat);
             }
 
-            // ---------------- Flecha
-            var flecha = NuevoSprite("Flecha", Cuadro(FLECHA, 0), 15);
-            flecha.AddComponent<Flecha>();
-            p.flecha = Guardar(flecha, "Flecha");
-
-            // ---------------- Jugador (Soldier)
-            var j = NuevoSprite("Jugador", Cuadro(SOLDADO + "Soldier_Idle.png", 0), 10);
-            j.layer = capaJugador;
-            j.tag = "Player";
-            Cuerpo(j, 3.5f);
-            var colJ = Caja<BoxCollider2D>(j, new Vector2(0.45f, 1.0f), new Vector2(0f, 0.55f), p.sinFriccion, mascaraDefault);
-            ((BoxCollider2D)colJ).edgeRadius = 0.05f;
-            Animador(j, "Idle",
-                A("Idle", Cuadros(SOLDADO + "Soldier_Idle.png", 0, 6), 8f),
-                A("Caminar", Cuadros(SOLDADO + "Soldier_Walk.png", 0, 8), 12f),
-                A("Aire", Cuadros(SOLDADO + "Soldier_Walk.png", 1, 1), 1f),
-                A("Disparar", Cuadros(SOLDADO + "Soldier_Attack03.png", 3, 6), 20f, false),
-                A("Herido", Cuadros(SOLDADO + "Soldier_Hurt.png", 0, 4), 14f, false),
-                A("Morir", Cuadros(SOLDADO + "Soldier_Death.png", 0, 4), 7f, false));
+            // ---------------- Jugador: el caballero comun + los puentes de este nivel
+            JuegoLenguajes.Cueva.Editor.ConstructorCueva.Preparar();
+            var j = new GameObject("Jugador");
+            JuegoLenguajes.Cueva.Editor.ConstructorCueva.ArmarJugador(j);
+            j.GetComponentInChildren<Light2D>().enabled = false;          // es de dia
+            JuegoLenguajes.Cueva.Editor.ConstructorCueva.Poner(j.GetComponent<JuegoLenguajes.Comun.JugadorMovimiento>(), "puedeDash", false);
+            JuegoLenguajes.Cueva.Editor.ConstructorCueva.Poner(j.GetComponent<JuegoLenguajes.Comun.JugadorCombate>(), "tieneEspada", false);
             j.AddComponent<EfectosEstado>();
             j.AddComponent<JugadorVida>();
-            var arco = j.AddComponent<JugadorArco>();
-            arco.prefabFlecha = p.flecha.GetComponent<Flecha>();
-            arco.retrasoDisparo = 0.18f;
             j.AddComponent<JugadorMovimiento>();
+            j.AddComponent<JugadorArco>();
             p.jugador = Guardar(j, "Jugador");
 
             // ---------------- Orco
@@ -377,6 +378,7 @@ namespace Superficie.EditorNivel
                 A("Morir", Cuadros(ORCO + "Orc_Death.png", 0, 4), 8f, false));
             var orco = o.AddComponent<Orco>();
             orco.vidaMaxima = 3;
+            orco.puntos = 100;
             orco.spriteMiraDerecha = true;
             orco.tamanoContacto = new Vector2(0.6f, 0.9f);
             orco.offsetContacto = new Vector2(0f, 0.45f);
@@ -394,8 +396,10 @@ namespace Superficie.EditorNivel
             var caracol = c.AddComponent<Caracol>();
             caracol.vidaMaxima = 2;
             caracol.spriteMiraDerecha = false;
-            caracol.tamanoContacto = new Vector2(1.1f, 0.9f);
-            caracol.offsetContacto = new Vector2(0f, 0.45f);
+            // Mas chico que el dibujo original para que haya espacio de moverse y saltarlo
+            c.transform.localScale = Vector3.one * 0.75f;
+            caracol.tamanoContacto = new Vector2(0.7f, 0.6f);
+            caracol.offsetContacto = new Vector2(0f, 0.32f);
             p.caracol = Guardar(c, "Caracol");
 
             // ---------------- Abeja
@@ -412,7 +416,8 @@ namespace Superficie.EditorNivel
             var abeja = a.AddComponent<Abeja>();
             abeja.vidaMaxima = 2;
             abeja.spriteMiraDerecha = false;
-            abeja.tamanoContacto = new Vector2(0.9f, 0.9f);
+            a.transform.localScale = Vector3.one * 0.75f;
+            abeja.tamanoContacto = new Vector2(0.55f, 0.55f);
             abeja.offsetContacto = Vector2.zero;
             p.abeja = Guardar(a, "Abeja");
 
@@ -429,8 +434,10 @@ namespace Superficie.EditorNivel
             var jabali = b.AddComponent<Jabali>();
             jabali.vidaMaxima = 4;
             jabali.spriteMiraDerecha = false;
-            jabali.tamanoContacto = new Vector2(1.5f, 1.0f);
-            jabali.offsetContacto = new Vector2(0f, 0.5f);
+            jabali.puntos = 150;
+            b.transform.localScale = Vector3.one * 0.75f;
+            jabali.tamanoContacto = new Vector2(1f, 0.65f);
+            jabali.offsetContacto = new Vector2(0f, 0.38f);
             p.jabali = Guardar(b, "Jabali");
 
             // ---------------- Proyectil del Golem
@@ -584,6 +591,10 @@ namespace Superficie.EditorNivel
                             }
                             break;
                         case 'P': inicio = pos; break;
+                        case 'e':
+                            JuegoLenguajes.Cueva.Editor.ConstructorCueva.PonerRecogible(new GameObject("Recogibles").transform, pos.x, pos.y,
+                                JuegoLenguajes.Cueva.Recogible.Tipo.Espada, "espada_objeto");
+                            break;
                         case 'o': Instanciar(pf.orco, pos, enemigos.transform); break;
                         case 'c': Instanciar(pf.caracol, pos, enemigos.transform); break;
                         case 'j': Instanciar(pf.jabali, pos, enemigos.transform); break;
@@ -625,6 +636,11 @@ namespace Superficie.EditorNivel
             var cielo = NuevoSprite("Cielo", Cuadro(CIELO, 0), -100, camGO.transform);
             cielo.transform.localPosition = new Vector3(0f, 0f, 20f);
             cielo.transform.localScale = Vector3.one * 1.1f;
+
+            var musica = new GameObject("Musica").AddComponent<AudioSource>();
+            musica.clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/Comun/musica_superficie.wav");
+            musica.loop = true;
+            musica.volume = 0.4f;
 
             // ---------------- Arena del jefe
             var arenaGO = new GameObject("ArenaJefe");
@@ -776,6 +792,34 @@ namespace Superficie.EditorNivel
                 }
                 else x += 2;
             }
+
+            // Arboles grandes al fondo y plantas pequenas sobre el pasto
+            for (x = 7; x < W - 12; x += azar.Next(13, 22))
+            {
+                int sup = SuperficieY(x);
+                if (sup <= 0 || sup >= 10 || SuperficieY(x - 1) != sup || SuperficieY(x + 1) != sup) continue;
+                var tronco = NuevoSprite("Tronco", S(TILES, "Tronco"), -30, raiz);
+                tronco.transform.position = new Vector3(x + 0.5f, sup - 0.2f, 0f);
+                bool volteado = azar.Next(2) == 0;
+                var copa = NuevoSprite("Copa", S(TILES, "TroncoCopa"), -30, tronco.transform);
+                copa.transform.localPosition = new Vector3(volteado ? 0.5f : -0.5f, 6f, 0f);
+                Object.Instantiate(copa, tronco.transform).transform.localPosition += Vector3.up * 4f;   // hasta salir de camara
+                foreach (var r in tronco.GetComponentsInChildren<SpriteRenderer>())
+                {
+                    r.color = new Color(0.5f, 0.58f, 0.55f);
+                    r.flipX = volteado;
+                }
+            }
+            var plantas = new[] { "HongoGrande_0", "HongoGrande_1", "HongoChico_0", "HongoChico_1", "FlorAzul", "Lavanda", "Helecho", "Lavanda", "FlorAzul", "HongoChico_0" };
+            for (x = 5; x < W - 9; x += azar.Next(3, 8))
+            {
+                int sup = SuperficieY(x);
+                if (sup <= 0 || sup >= 10) continue;
+                string cual = plantas[azar.Next(plantas.Length)];
+                var planta = NuevoSprite(cual, S(TILES, cual), -6, raiz);
+                planta.transform.position = new Vector3(x + 0.5f, sup - 0.1f, 0f);
+                planta.GetComponent<SpriteRenderer>().flipX = azar.Next(2) == 0;
+            }
         }
 
         static void CrearFondo()
@@ -792,15 +836,22 @@ namespace Superficie.EditorNivel
             var par = capa.AddComponent<Parallax>();
             par.factorX = factor;
             par.factorY = factor;
-            var s = S(ARBOLES, sprite);
-            float ancho = s.bounds.size.x;
-            float alcance = W * (1f - factor) + 40f;
-            int copias = Mathf.CeilToInt(alcance / ancho) + 1;
-            for (int i = 0; i < copias; i++)
+            // izquierda + centro repetido + derecha, sin huecos entre piezas
+            float alcance = W * (1f - factor) + 48f, x = -14f;
+            void Pieza(string parte)
             {
-                var go = NuevoSprite(nombre + "_" + i, s, orden, capa.transform);
-                go.transform.localPosition = new Vector3(-12f + i * (ancho - 0.1f), y, 0f);
+                var s = S(ARBOLES, $"{sprite}_{parte}");
+                var go = NuevoSprite(nombre + "_" + parte, s, orden, capa.transform);
+                go.transform.localPosition = new Vector3(x, y, 0f);
                 go.GetComponent<SpriteRenderer>().color = color;
+                x += s.bounds.size.x - 0.02f;
+            }
+            for (int bosque = 0; x < alcance; bosque++)
+            {
+                Pieza("Izq");
+                for (int i = 0; i < 2 + bosque % 3; i++) Pieza("Centro");
+                Pieza("Der");
+                x -= 5f + bosque % 2 * 2f;               // los bordes de un bosque se montan sobre el siguiente
             }
         }
 
@@ -884,17 +935,12 @@ namespace Superficie.EditorNivel
             var t = canvasGO.transform;
             var arriba = new Vector2(0f, 1f);
 
-            // Corazones
-            hud.corazonLleno = S(GEN + "corazon_lleno.png", "corazon_lleno_0");
-            hud.corazonMedio = S(GEN + "corazon_medio.png", "corazon_medio_0");
-            hud.corazonVacio = S(GEN + "corazon_vacio.png", "corazon_vacio_0");
-            hud.corazones = new Image[5];
-            for (int i = 0; i < 5; i++)
-                hud.corazones[i] = Imagen(t, "Corazon" + (i + 1), hud.corazonLleno, arriba, new Vector2(24f + i * 50f, -20f), new Vector2(48f, 48f));
+            // Corazones, alma y puntaje: HUD comun del juego
+            PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Comun/HUDJugador.prefab"));
 
             // Efectos activos
             var fila = UI("Efectos", t);
-            Colocar(fila, arriba, new Vector2(24f, -78f), new Vector2(420f, 40f));
+            Colocar(fila, arriba, new Vector2(32f, -108f), new Vector2(480f, 40f));
             var hl = fila.AddComponent<HorizontalLayoutGroup>();
             hl.spacing = 8f;
             hl.childForceExpandWidth = false;
@@ -905,10 +951,10 @@ namespace Superficie.EditorNivel
             var colores = new[] { new Color(0.45f, 0.65f, 1f), new Color(1f, 0.85f, 0.3f), new Color(1f, 0.55f, 0.25f) };
             for (int i = 0; i < 3; i++)
             {
-                var slot = Imagen(fila.transform, "Efecto_" + nombres[i], S(GEN + "panel.png", "panel_0"), arriba, Vector2.zero, new Vector2(130f, 40f), true);
+                var slot = Imagen(fila.transform, "Efecto_" + nombres[i], S(GEN + "panel.png", "panel_0"), arriba, Vector2.zero, new Vector2(150f, 40f), true);
                 slot.color = new Color(colores[i].r, colores[i].g, colores[i].b, 0.9f);
                 Imagen(slot.transform, "Icono", iconos[i], new Vector2(0f, 0.5f), new Vector2(6f, 0f), new Vector2(30f, 30f));
-                Texto(slot.transform, "Nombre", nombres[i], 14, Color.white, TextAnchor.MiddleLeft, new Vector2(0f, 0.5f), new Vector2(40f, 0f), new Vector2(60f, 30f));
+                Texto(slot.transform, "Nombre", nombres[i], 14, Color.white, TextAnchor.MiddleLeft, new Vector2(0f, 0.5f), new Vector2(40f, 0f), new Vector2(70f, 30f));
                 hud.textosEfecto[i] = Texto(slot.transform, "Tiempo", "0s", 16, Color.white, TextAnchor.MiddleRight, new Vector2(1f, 0.5f), new Vector2(-8f, 0f), new Vector2(40f, 30f));
                 hud.slotsEfecto[i] = slot.gameObject;
                 slot.gameObject.SetActive(false);
@@ -916,11 +962,15 @@ namespace Superficie.EditorNivel
 
             // Recordatorio de teclas (abajo a la izquierda)
             var pista = UI("Pista", t);
+            hud.pistaTeclas = pista;
             Colocar(pista, Vector2.zero, new Vector2(20f, 16f), new Vector2(400f, 42f));
-            Tecla(pista.transform, Controles.TeclaDisparo, new Vector2(0f, 0f));
-            Texto(pista.transform, "Disparar", "Disparar", 18, crema, TextAnchor.MiddleLeft, new Vector2(0f, 0.5f), new Vector2(52f, 0f), new Vector2(120f, 30f));
-            Tecla(pista.transform, "ESC", new Vector2(150f, 0f), 56f);
-            Texto(pista.transform, "Pausa", "Pausa", 18, crema, TextAnchor.MiddleLeft, new Vector2(0f, 0.5f), new Vector2(216f, 0f), new Vector2(120f, 30f));
+            float xp = 0f;
+            foreach (var (tecla, accion, ancho) in new[] { ("J", "Espada", 42f), ("K", "Arco", 42f), ("Q", "Curar", 42f), ("ESC", "Pausa", 56f) })
+            {
+                Tecla(pista.transform, tecla, new Vector2(xp, 0f), ancho);
+                Texto(pista.transform, accion, accion, 18, crema, TextAnchor.MiddleLeft, new Vector2(0f, 0.5f), new Vector2(xp + ancho + 8f, 0f), new Vector2(80f, 30f));
+                xp += ancho + 82f;
+            }
 
             // Barra del jefe
             var barra = UI("BarraJefe", t);
@@ -970,7 +1020,7 @@ namespace Superficie.EditorNivel
             oscuro.preserveAspect = false;
             oscuro.color = new Color(0f, 0f, 0f, 0.45f);
 
-            var panel = Imagen(oscuro.transform, "Panel", S(GEN + "panel.png", "panel_0"), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(820f, 560f), true);
+            var panel = Imagen(oscuro.transform, "Panel", S(GEN + "panel.png", "panel_0"), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(820f, 650f), true);
             var p = panel.transform;
             var izq = new Vector2(0f, 1f);
             Texto(p, "Titulo", "NIVEL 1 — LA SUPERFICIE", 36, dorado, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0f, -22f), new Vector2(780f, 44f));
@@ -986,9 +1036,15 @@ namespace Superficie.EditorNivel
             Tecla(p, "ESPACIO", new Vector2(40f, y), 216f);
             Texto(p, "Saltar", "Saltar  <size=16><color=#c8c0b0>(mantén = más alto)</color></size>", 22, Color.white, TextAnchor.MiddleLeft, izq, new Vector2(280f, y - 6f), new Vector2(480f, 30f)).supportRichText = true;
 
-            y -= 54f;
-            Tecla(p, Controles.TeclaDisparo, new Vector2(40f, y));
-            Texto(p, "Disparar", "<color=#ffd35a>ATAQUE:</color> flecha  <size=16><color=#c8c0b0>(mantén = continuo)</color></size>", 22, Color.white, TextAnchor.MiddleLeft, izq, new Vector2(280f, y - 6f), new Vector2(480f, 30f)).supportRichText = true;
+            void Fila(string tecla, string texto)
+            {
+                y -= 50f;
+                Tecla(p, tecla, new Vector2(40f, y));
+                Texto(p, "Accion_" + tecla, texto, 22, Color.white, TextAnchor.MiddleLeft, izq, new Vector2(280f, y - 6f), new Vector2(480f, 30f)).supportRichText = true;
+            }
+            Fila("J", "<color=#ffd35a>ESPADA</color>  <size=16><color=#c8c0b0>(W + J arriba · S + J en el aire, abajo)</color></size>");
+            Fila("K", "<color=#ffd35a>ARCO</color>  <size=16><color=#c8c0b0>(gasta alma; los espadazos la recuperan)</color></size>");
+            Fila("Q", "Curarte  <size=16><color=#c8c0b0>(mantén quieto: 3 de alma = 1 corazón)</color></size>");
 
             y -= 54f;
             Tecla(p, "ESC", new Vector2(40f, y), 64f);

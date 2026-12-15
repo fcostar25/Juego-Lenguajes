@@ -38,7 +38,7 @@ public class PantallaFinal : MonoBehaviour
             alignment = TextAnchor.MiddleCenter, fontSize = tam, wordWrap = true,
             fontStyle = negrita ? FontStyle.Bold : FontStyle.Normal
         };
-        estilo.normal.textColor = color;
+        estilo.normal.textColor = estilo.hover.textColor = color;
         GUI.Label(zona, texto, estilo);
     }
 

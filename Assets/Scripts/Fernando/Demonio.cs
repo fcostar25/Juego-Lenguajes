@@ -43,7 +43,7 @@ public class Demonio : Enemigo
     {
         float limite = origenX + distanciaPatrulla * sentido;
         MoverHacia(limite);
-        if (Mathf.Abs(transform.position.x - limite) < 0.1f) sentido *= -1;
+        if (Mathf.Abs(transform.position.x - limite) < 0.1f || !HaySuelo(sentido)) sentido *= -1;
     }
 
     protected override void Atacar()
@@ -78,6 +78,12 @@ public class Demonio : Enemigo
         inicioMuerte = Time.time;
         CancelInvoke(nameof(Impactar));
         base.Morir();
+    }
+
+    public override void Reiniciar()
+    {
+        base.Reiniciar();
+        inicioAtaque = inicioGolpe = -1f;
     }
 
     private void LateUpdate()
