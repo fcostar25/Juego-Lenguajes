@@ -13,6 +13,7 @@ public class Jugador : MonoBehaviour
 
     private Rigidbody2D rb;
     private SpriteRenderer sprite;
+    private Animator animator;
     private float direccion;
 
     // Propiedad con validacion: la velocidad nunca puede ser negativa.
@@ -28,6 +29,7 @@ public class Jugador : MonoBehaviour
     {
         rb = GetComponent<Rigidbody2D>();
         sprite = GetComponent<SpriteRenderer>();
+        animator = GetComponent<Animator>();
     }
 
     private void Update()
@@ -45,6 +47,8 @@ public class Jugador : MonoBehaviour
 
         if (teclado.spaceKey.wasPressedThisFrame && EnSuelo)
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, fuerzaSalto);
+
+        animator.SetFloat("Velocidad", Mathf.Abs(rb.linearVelocity.x));
     }
 
     private void FixedUpdate()
