@@ -10,6 +10,9 @@ public class Jugador : MonoBehaviour
     [SerializeField] private Transform detectorSuelo;
     [SerializeField] private float radioDetector = 0.2f;
     [SerializeField] private LayerMask capaSuelo;
+    [SerializeField] private float alcanceAtaque = 1f;
+    [SerializeField] private int danioAtaque = 1;
+    [SerializeField] private float fuerzaRetroceso = 6f;
 
     private Rigidbody2D rb;
     private SpriteRenderer sprite;
@@ -49,6 +52,26 @@ public class Jugador : MonoBehaviour
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, fuerzaSalto);
 
         animator.SetFloat("Velocidad", Mathf.Abs(rb.linearVelocity.x));
+
+        if (teclado.jKey.wasPressedThisFrame) Atacar();
+    }
+
+    private void Atacar()
+    {
+        Vector2 frente = (Vector2)transform.position + (sprite.flipX ? Vector2.left : Vector2.right) * alcanceAtaque;
+        foreach (Collider2D golpeado in Physics2D.OverlapCircleAll(frente, alcanceAtaque * 0.5f))
+        {
+            Enemigo enemigo = golpeado.GetComponent<Enemigo>();
+            if (enemigo != null) enemigo.RecibirDanio(danioAtaque);
+        }
+    }
+
+    // Lo llaman los enemigos al golpear. Las vidas se descuentan en el GameManager cuando exista.
+    public void RecibirGolpe(int danio, Vector2 origen)
+    {
+        float lado = Mathf.Sign(transform.position.x - origen.x);
+        rb.linearVelocity = new Vector2(lado * fuerzaRetroceso, fuerzaRetroceso * 0.5f);
+        Debug.Log($"Jugador recibio {danio} de danio");
     }
 
     private void FixedUpdate()
